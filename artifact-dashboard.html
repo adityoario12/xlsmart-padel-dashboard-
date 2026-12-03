@@ -1,0 +1,738 @@
+<title>Mini Men's Open Padel</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
+<style id="css">
+/* VOICE work tool for a sports day: calm, clear, scoreboard-legible
+   IDEA the tournament desk's court board: every court drawn as a court, pairs on each side of the net
+   PICTURE live court cards (top-down padel courts) carrying pair names and the score at the net
+   COLOUR Soft Sage: pale sage ground, sage header, olive buttons, white cards, gold only for live and winner
+   TYPE Barlow Condensed for scores and headings + Figtree for text
+   LAYOUT header band, tab row, content; courts 4-up on laptop, 2-up at 720px, 1-up on phone */
+:root{color-scheme:light dark;--bg:light-dark(#EEF4EC,#111813);--head:light-dark(#1F4D3A,#163a2b);--headink:light-dark(#ffffff,#eef3ea);--card:light-dark(#DDE5D5,#1c2820);--btn:light-dark(#0F7B4F,#3fb37f);--btnink:light-dark(#ffffff,#0f140e);--accent:#C6E86B;--accentink:#1B2A22;--ink:light-dark(#1B2A22,#e3e9dc);--muted:light-dark(#4b5c4a,#a3b19d);--line:light-dark(#c4cfba,#2f3d33);--soft:light-dark(#cbd6c1,#26342a);--court:light-dark(#7d9868,#3d5034);--court2:light-dark(#9CAF88,#4a5f40);--teambox:light-dark(#1F4D3A,#163a2b);--bad:light-dark(#9b3b2a,#e59a88)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip;margin:0}
+button,input,select{font:inherit;color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+header.top{background:var(--head);color:var(--headink);margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 18px);padding-bottom:14px}
+.toprow{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between}
+.brand{display:flex;gap:12px;align-items:center}
+.logo{width:52px;height:52px;border-radius:10px;object-fit:contain;flex:none;background:#fff}
+.logoprev{width:72px;height:72px;border-radius:10px;object-fit:contain;background:#fff;border:1px solid var(--line)}
+.mark{width:46px;height:46px;border-radius:50%;background:var(--headink);color:var(--head);display:grid;place-items:center;font:700 15px 'Barlow Condensed',sans-serif;letter-spacing:.02em;flex:none}
+h1{font:700 clamp(26px,4vw,38px)/1.02 'Barlow Condensed',sans-serif;margin:0;letter-spacing:-.01em}
+.sub{font-size:14px;opacity:.85}
+.tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.tools select{background:color-mix(in srgb,var(--card) 70%,transparent);border:1px solid color-mix(in srgb,var(--headink) 25%,transparent);border-radius:8px;padding:7px 10px;font-size:15px;max-width:220px}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:99px;padding:3px 10px;font-size:13px;font-weight:600;white-space:nowrap}
+.pill.admin{background:var(--headink);color:var(--head)}
+.pill.live{background:var(--accent);color:var(--accentink)}
+.pill.ok{background:var(--soft);color:var(--ink)}
+.steps{display:flex;gap:4px;margin-top:14px;overflow-x:auto}
+.steps span{flex:1 0 auto;min-width:84px;font-size:13px;font-weight:600;padding:5px 8px;border-radius:6px;background:color-mix(in srgb,var(--headink) 9%,transparent);white-space:nowrap}
+.steps span.on{background:var(--headink);color:var(--head)}
+.steps span.done{opacity:.6}
+nav.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav.tabs .wrap{display:flex;gap:2px;overflow-x:auto}
+nav.tabs a{flex:none;padding:12px 12px;text-decoration:none;color:var(--muted);font-weight:600;white-space:nowrap;border-bottom:3px solid transparent}
+nav.tabs a.on{color:var(--ink);border-color:var(--btn)}
+main{padding-block:22px 60px}
+h2{font:700 28px/1.1 'Barlow Condensed',sans-serif;margin:0 0 4px}
+h3{font:700 20px/1.15 'Barlow Condensed',sans-serif;margin:0 0 8px}
+.lead{color:var(--muted);margin:0 0 18px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.spread{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;justify-content:space-between;margin-bottom:16px}
+.btn{background:var(--btn);color:var(--btnink);border:0;border-radius:9px;padding:10px 16px;font-weight:700;cursor:pointer;min-height:44px}
+.btn:hover{filter:brightness(1.08)}.btn:active{transform:translateY(1px)}
+.btn[disabled]{opacity:.45;cursor:not-allowed;filter:none}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.danger{background:transparent;color:var(--bad);border:1px solid currentColor}
+.btn.big{font-size:18px;padding:14px 26px}
+.btn.sm{min-height:34px;padding:6px 11px;font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:1000px){.g4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.g4{grid-template-columns:minmax(0,1fr)}}
+.muted{color:var(--muted)}.small{font-size:13px}
+.note{background:var(--soft);border-radius:10px;padding:10px 14px;font-size:14px}
+.warn{background:color-mix(in srgb,var(--accent) 25%,var(--card));border-radius:10px;padding:10px 14px;font-size:14px}
+.court{position:relative;border-radius:12px;overflow:hidden;background:linear-gradient(var(--court2),var(--court));color:#fff;min-height:250px;display:grid;grid-template-rows:auto 1fr auto 1fr auto;border:3px solid color-mix(in srgb,var(--court) 70%,#000)}
+.court::before{content:"";position:absolute;inset:10px;border:2px solid rgba(255,255,255,.75);border-radius:3px;pointer-events:none}
+.court::after{content:"";position:absolute;left:50%;top:36%;bottom:36%;border-left:2px solid rgba(255,255,255,.55);pointer-events:none}
+.court .svc{position:absolute;left:10px;right:10px;border-top:2px solid rgba(255,255,255,.55);pointer-events:none}
+.court .head,.court .foot{position:relative;z-index:1;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:16px 18px 4px;font-weight:700;font-size:14px}
+.court .foot{padding:4px 18px 16px;font-weight:600}
+.court .side{position:relative;z-index:1;display:grid;place-items:center;text-align:center;padding:4px 18px}
+.court .pn{font:700 22px/1.05 'Barlow Condensed',sans-serif;text-shadow:0 1px 2px rgba(0,0,0,.35)}
+.court .pp{font-size:13px;opacity:.92}
+.court .net{position:relative;z-index:1;display:flex;align-items:center;gap:10px;margin:0 10px;padding:4px 10px}
+.court .tb{background:var(--teambox);border:1px solid rgba(255,255,255,.35);border-radius:9px;padding:7px 16px;max-width:100%}
+.court.idle .tb{background:color-mix(in srgb,var(--teambox) 70%,transparent)}
+.court .net{justify-content:center}
+.court .sc{font:700 30px/1 'Barlow Condensed',sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.court.idle{opacity:.82}
+.court.mine{box-shadow:0 0 0 3px var(--accent)}
+.court .w{color:var(--accent)}
+.court[data-act]{cursor:pointer}
+.match{display:grid;gap:6px;padding:10px 12px;border-radius:10px;background:var(--card);border:1px solid var(--line);text-align:center}
+.match .mtop{display:flex;justify-content:center;align-items:baseline;gap:8px;font-size:13px;color:var(--muted);white-space:nowrap}
+.match .mtop b{font:700 17px/1.1 'Barlow Condensed',sans-serif;color:var(--ink)}
+.match .mbot{display:flex;justify-content:center}
+.match[data-act]{cursor:pointer}.match[data-act]:hover{border-color:var(--btn)}
+.match .vs{display:grid;gap:2px}
+.match .t{display:grid;grid-template-columns:24px minmax(0,1fr) 24px;gap:6px;align-items:center}
+.match .t b{grid-column:2;font-weight:600;font-size:14px;line-height:1.25}
+.match .t .s{font:700 17px/1.2 'Barlow Condensed',sans-serif;font-variant-numeric:tabular-nums;text-align:right}
+.match .win b{font-weight:700}
+.match .win .s{color:var(--btn)}
+.match.mine{border-color:var(--accent);box-shadow:inset 4px 0 0 var(--accent)}
+.match.live{border-color:var(--accent)}
+.st{font-size:12px;font-weight:700;border-radius:99px;padding:2px 9px;white-space:nowrap;border:1px solid var(--line)}
+.st.live{background:var(--accent);color:var(--accentink);border-color:var(--accent)}
+.st.done{background:var(--soft)}
+.st.wo{background:var(--soft);font-style:italic}
+.slot{display:grid;grid-template-columns:72px minmax(0,1fr);gap:14px;padding:14px 0;border-top:1px solid var(--line)}
+.slot .tm{font:700 26px/1 'Barlow Condensed',sans-serif;font-variant-numeric:tabular-nums}
+.slot .tm small{display:block;font:500 12px Figtree,sans-serif;color:var(--muted);margin-top:4px}
+.slot .ms{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr))}
+@media(max-width:560px){.slot{grid-template-columns:minmax(0,1fr)}}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.seg button{border:0;background:var(--card);padding:8px 14px;cursor:pointer;font-weight:600}
+.seg button.on{background:var(--btn);color:var(--btnink)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:8px 7px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-size:12px;color:var(--muted);font-weight:600}
+th:nth-child(2),td:nth-child(2){text-align:left;white-space:normal}
+td:first-child,th:first-child{text-align:center;width:30px}
+tr.q td{background:color-mix(in srgb,var(--btn) 9%,transparent)}
+tr.mine td:nth-child(2){box-shadow:inset 3px 0 0 var(--accent)}
+td .pp{display:block;font-size:12px;color:var(--muted)}
+.tag{font-size:12px;font-weight:700;padding:2px 7px;border-radius:5px;background:var(--soft)}
+.tag.q{background:var(--btn);color:var(--btnink)}
+.tag.tie{background:var(--accent);color:var(--accentink)}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}}
+.pools{display:grid;gap:12px;grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:900px){.pools{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.pool{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;min-height:190px}
+.pool h3{display:flex;justify-content:space-between}
+.chip{display:block;padding:9px 11px;border-radius:9px;background:var(--soft);margin-top:7px;font-weight:600}
+.chip small{display:block;font-weight:400;color:var(--muted)}
+.chip.empty{background:transparent;border:1px dashed var(--line);color:var(--muted);font-weight:400}
+.chip.new{animation:pop 1.6s ease-out;background:var(--accent);color:var(--accentink)}
+.chip.new small{color:var(--accentink)}
+@keyframes pop{0%{transform:scale(.6);opacity:0}25%{transform:scale(1.08);opacity:1}100%{transform:scale(1)}}
+.pot{display:flex;flex-wrap:wrap;gap:8px}
+.pot span{padding:7px 12px;border-radius:99px;background:var(--card);border:1px solid var(--line);font-weight:600}
+.reveal{position:fixed;inset:0;z-index:30;display:grid;place-items:center;background:color-mix(in srgb,var(--bg) 88%,transparent)}
+.reveal div{font:700 clamp(40px,8vw,96px)/1 'Barlow Condensed',sans-serif;text-align:center;padding:20px}
+.reveal small{display:block;font:600 20px Figtree,sans-serif;color:var(--muted);margin-top:12px}
+.banner{background:var(--accent);color:var(--accentink);border-radius:12px;padding:14px 18px;font:700 24px/1.15 'Barlow Condensed',sans-serif;margin-bottom:16px;animation:pop 1.2s ease-out}
+.bracket{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:center}
+.bcol{display:grid;gap:14px}
+.bcol>h3{margin:0}
+.bbox{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.bbox[data-act]{cursor:pointer}.bbox[data-act]:hover{border-color:var(--btn)}
+.bbox .bh{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--muted);padding:6px 10px;background:var(--soft)}
+.bbox .bt{display:flex;justify-content:space-between;gap:8px;padding:7px 10px;border-top:1px solid var(--line)}
+.bbox .bt span:last-child{font:700 18px/1.2 'Barlow Condensed',sans-serif;font-variant-numeric:tabular-nums}
+.bbox .bt.win{font-weight:700}
+.bbox .bt.win span:last-child{color:var(--btn)}
+.bbox .bt.tbd{color:var(--muted);font-style:italic}
+.bbox.mine{border-color:var(--accent)}
+.bbox.live{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+@media(max-width:760px){.bracket{grid-template-columns:minmax(0,1fr)}}
+.podium{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:10px;align-items:end;max-width:760px;margin:0 auto 24px}
+.podium>div{background:var(--card);border:1px solid var(--line);border-radius:12px 12px 0 0;text-align:center;padding:14px 10px}
+.podium b{display:block;font:700 26px/1.05 'Barlow Condensed',sans-serif}
+.podium .n{font:700 44px/1 'Barlow Condensed',sans-serif;color:var(--btn)}
+.podium .p1{background:var(--accent);color:var(--accentink);min-height:220px}.podium .p1 .n{color:var(--accentink)}
+.podium .p2{min-height:180px}.podium .p3{min-height:150px}
+.trow{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1.4fr) auto auto;gap:10px;align-items:center;padding:10px 4px;border-bottom:1px solid var(--line)}
+.trow .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+@media(max-width:700px){.trow{grid-template-columns:minmax(0,1fr) auto}.trow .acts{grid-column:1/-1;justify-content:flex-start}}
+.status{font-size:12px;font-weight:700;padding:3px 9px;border-radius:99px;white-space:nowrap}
+.status.confirmed{background:var(--btn);color:var(--btnink)}
+.status.registered{background:var(--soft)}
+.status.waiting{background:color-mix(in srgb,var(--accent) 35%,var(--card))}
+.status.withdrawn{background:transparent;border:1px solid var(--line);color:var(--muted);text-decoration:line-through}
+label.f{display:grid;gap:4px;font-size:14px;font-weight:600}
+label.f input,label.f select{font-size:16px;font-weight:400;padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:var(--card);min-height:44px}
+.form{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr))}
+.modalbg{position:fixed;inset:0;z-index:40;background:rgba(10,16,10,.5);display:grid;place-items:center;padding:16px}
+.modal{background:var(--card);color:var(--ink);border-radius:14px;padding:20px;width:min(560px,100%);max-height:90vh;overflow:auto}
+.modal h3{font-size:24px}
+.picks{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 14px}
+.picks button{width:48px;height:48px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font:700 22px 'Barlow Condensed',sans-serif;cursor:pointer}
+.picks button.on{background:var(--btn);color:var(--btnink);border-color:var(--btn)}
+.autobar{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:35;display:flex;gap:12px;align-items:center;background:var(--head);color:var(--headink);padding:8px 10px 8px 16px;border-radius:12px;font-weight:600;box-shadow:0 4px 14px rgba(0,0,0,.2)}
+.toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:50;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:600;max-width:92vw}
+.log{font-size:13px;max-height:320px;overflow:auto}
+.log div{padding:5px 0;border-bottom:1px solid var(--line)}
+.err{color:var(--bad);font-weight:600;font-size:14px;min-height:1.2em}
+body.tv{font-size:18px}
+body.tv header.top,body.tv nav.tabs{display:none}
+body.tv main{padding-block:12px}
+body.tv .wrap{max-width:1880px}
+body.tv .court{min-height:280px}
+body.tv .court .pn{font-size:30px}
+body.tv .court .sc{font-size:42px}
+.tvbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
+.tvbar h2{font-size:40px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<div id="app"></div>
+<script type="application/json" id="state">{"v":1,"rev":53,"phase":"setup","settings":{"event":"XLSMART Mini Tournament","club":"XLSMART Padel Club","date":"Sat 12 Dec 2026","venue":"Social Padel House Setiabudi","poolRace":3,"koRace":4,"goldenPoint":true,"tieBreak":false,"start":"10:00","poolSlot":21,"koStart":"12:10","koSlot":26,"logo":"data:image/png;base64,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"},"teams":[{"id":"t1","name":"WOTO","p1":"Prastieto","p2":"Fajar","status":"confirmed"},{"id":"t2","name":"Under Beginner","p1":"Aldi","p2":"Aboe","status":"confirmed"},{"id":"t3","name":"People Club 2","p1":"Arie","p2":"Cliffton","status":"confirmed"},{"id":"t4","name":"Sang Jwara","p1":"Feraldi","p2":"Alief","status":"confirmed"},{"id":"t5","name":"Old Boys Padel Team","p1":"Eko","p2":"Hadi","status":"confirmed"},{"id":"t6","name":"MM Padelista","p1":"Rudi","p2":"Yuda","status":"confirmed"},{"id":"t7","name":"Biar Pelan Tapi Party","p1":"Icksan","p2":"Antony","status":"confirmed"},{"id":"t8","name":"ABS","p1":"Zulfi","p2":"Ramadhoni","status":"confirmed"},{"id":"t9","name":"Lumba-Lumba","p1":"Agung","p2":"Brovisa","status":"confirmed"},{"id":"t10","name":"BOIM","p1":"Iman","p2":"Boby","status":"confirmed"},{"id":"t11","name":"Naga Bonar","p1":"Artha","p2":"Bondan","status":"confirmed"},{"id":"t12","name":"BEBAS","p1":"Ario","p2":"Deri","status":"confirmed"}],"lockedIds":[],"draw":{"order":[]},"pools":{"A":[],"B":[],"C":[],"D":[]},"matches":[],"committee":{},"log":[{"t":1796279931414,"m":"Tournament reset"},{"t":1796279822503,"m":"Admin PIN set"},{"t":1796278792187,"m":"Draw confirmed; pool schedule generated"},{"t":1796278778641,"m":"Auto-draw: 12 pairs drawn one by one"},{"t":1796278347180,"m":"Locked players list (12 pairs)"},{"t":1796278335708,"m":"Removed test pairs"},{"t":1796278326583,"m":"Added test pairs to reach 16 confirmed"},{"t":1796278315318,"m":"Header updated"},{"t":1796278294640,"m":"Header updated"}]}</script>
+<script id="main">
+{
+const STATE_EL=document.getElementById('state');
+const ORIG=STATE_EL.textContent;
+let S=JSON.parse(ORIG);
+const CSS_TEXT=document.getElementById('css').textContent;
+const MAIN_TEXT=document.getElementById('main').textContent;
+const HEAD_HTML='<title>Mini Men\'s Open Padel</title><meta name="claude:viewport-fit-sides" content="cover"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">';
+const RESET=':root{color-scheme:light;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}body{margin:0;font:14px/1.4 system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}';
+const POOLS=['A','B','C','D'];
+const MINP=12,MAXP=16;
+const poolSizes=n=>POOLS.map((_,i)=>Math.floor(n/4)+(i<n%4?1:0));
+const sizeText=n=>{const z=poolSizes(n),c=z.filter((v,i)=>z.indexOf(v)===i);return c.length===1?'4 pools of '+z[0]:POOLS.map((p,i)=>p+' '+z[i]).join(', ')};
+const NC=()=>Math.max(1,Math.min(8,+S.settings.courtCount||4));
+const NK=()=>Math.max(1,Math.min(NC(),+S.settings.koCourts||2));
+const cnameRaw=n=>((S.settings.courts||[])[n-1]||'').trim()||'Court '+n;
+const cname=n=>esc(cnameRaw(n));
+const RR={2:[[0,1]],3:[[0,1],[1,2],[0,2]],4:[[0,1],[2,3],[0,2],[1,3],[0,3],[1,2]]};
+const MEET=()=>Math.max(1,Math.min(3,+S.settings.meetings||1));
+const rrCount=n=>poolSizes(n).reduce((a,k)=>a+RR[k].length,0)*MEET();
+const SEP=()=>([]).filter(p=>p.every(id=>S.lockedIds.includes(id)));
+const half=p=>p==='A'||p==='B'?0:1;
+function eligible(pot,k){
+  const n=S.lockedIds.length,slots=[];for(let i=k;i<n;i++)slots.push(POOLS[i%4]);
+  const placed={};S.draw.order.forEach(o=>placed[o.id]=o.pool);
+  const rest=slots.slice(1);
+  const ok=c=>SEP().every(([x,y])=>{const pl={...placed,[c]:slots[0]},px=pl[x],py=pl[y];
+    if(px&&py)return half(px)!==half(py);
+    if(px||py){const h=half(px||py);return rest.some(z=>half(z)!==h)}
+    return rest.some(z=>half(z)===0)&&rest.some(z=>half(z)===1)});
+  const el=pot.filter(ok);return el.length?el:pot;
+}
+const LOCAL=!!window.__padelLocal;
+let ART=null,CAN=LOCAL,asViewer=false,saving=false,schedMode='time',tvTimer=null,tvIdx=0;
+let tmp={},autoRun=null;
+const undrawn=()=>{const d=new Set(S.draw.order.map(o=>o.id));return S.lockedIds.filter(id=>!d.has(id))};
+function revealPick(done,fast){
+  const pot=undrawn();if(!pot.length){done(null);return}
+  const el=eligible(pot,S.draw.order.length),id=el[secureInt(el.length)],pool=POOLS[S.draw.order.length%4];
+  const ov=document.createElement('div');ov.className='reveal';ov.innerHTML='<div><span id="rv"></span><small>Pool '+pool+'</small></div>';document.body.appendChild(ov);
+  const rv=ov.querySelector('#rv');let k=0;const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const spin=setInterval(()=>{rv.textContent=tn(pot[k++%pot.length])},90);
+  setTimeout(()=>{clearInterval(spin);rv.textContent=tn(id);setTimeout(()=>{ov.remove();S.draw.order.push({id,pool,t:Date.now()});S.pools[pool].push(id);done({id,pool})},fast?600:900)},reduce?50:(fast?900:1300));
+}
+function showAutoBar(){let b=document.querySelector('.autobar');if(!b){b=document.createElement('div');b.className='autobar';document.body.appendChild(b);b.addEventListener('click',onClick)}if(autoRun&&!autoRun.stop)b.innerHTML='<span>Auto-draw running: '+undrawn().length+' left</span><button class="btn sm" data-act="pauseAuto">Pause</button>'}
+const app=document.getElementById('app');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const ss={get(k){try{return sessionStorage.getItem(k)}catch(e){return null}},set(k,v){try{sessionStorage.setItem(k,v)}catch(e){}}};
+const unlocked=()=>!S.settings.pinHash||ss.get('padel-pin')===S.settings.pinHash;
+const admin=()=>CAN&&!asViewer&&unlocked()&&location.hash!=='#tv';
+async function pinHash(pin){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('padel-pin:'+pin));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+const T=id=>S.teams.find(t=>t.id===id);
+const tn=id=>T(id)?.name??'TBD';
+const tp=id=>{const t=T(id);return t?t.p1+' & '+t.p2:''};
+const myPair=()=>ls.get('padel-my-pair')||'';
+const pad=n=>String(n).padStart(2,'0');
+const toMin=s=>{const[a,b]=String(s).split(':').map(Number);return a*60+(b||0)};
+const fmt=m=>{m=Math.round(m);return pad(Math.floor(m/60)%24)+':'+pad(m%60)};
+const minOf=ts=>{const d=new Date(ts);return d.getHours()*60+d.getMinutes()};
+const clock=ts=>{const d=new Date(ts);return d.toLocaleDateString('en-GB',{day:'numeric',month:'short'})+' '+pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds())};
+const secureInt=n=>{const a=new Uint32Array(1);const lim=Math.floor(0x100000000/n)*n;do{crypto.getRandomValues(a)}while(a[0]>=lim);return a[0]%n};
+const titleCase=s=>s.trim().replace(/\s+/g,' ').split(' ').map(w=>w?w[0].toUpperCase()+w.slice(1).toLowerCase():w).join(' ');
+const clean=s=>String(s||'').trim().replace(/\s+/g,' ');
+
+/* ---------- match helpers ---------- */
+const race=m=>m.stage==='pool'?S.settings.poolRace:S.settings.koRace;
+const M=id=>S.matches.find(m=>m.id===id);
+function sides(m){
+  if(m.stage==='pool'||m.stage==='QF')return[m.a,m.b];
+  return m.src.map(([k,id])=>{const x=M(id);return x?(k==='w'?winner(x):loser(x)):null});
+}
+function winner(m){if(m.status!=='done')return null;const[a,b]=sides(m);return m.sa>m.sb?a:b}
+function loser(m){if(m.status!=='done')return null;const[a,b]=sides(m);return m.sa>m.sb?b:a}
+const poolMatches=p=>S.matches.filter(m=>m.stage==='pool'&&m.pool===p);
+const koMatches=()=>S.matches.filter(m=>m.stage!=='pool');
+const poolDone=p=>{const ms=poolMatches(p);return ms.length>0&&ms.every(m=>m.status==='done')};
+const allPoolsDone=()=>POOLS.every(poolDone);
+
+function times(){
+  const out={},groups={};
+  const ps=S.matches.filter(m=>m.stage==='pool'),koBase=Math.max(toMin(S.settings.koStart),ps.length?toMin(S.settings.start)+(Math.max(...ps.map(m=>m.slot))+1)*S.settings.poolSlot:0);
+  S.matches.forEach(m=>{(groups[(m.stage==='pool'?'p':'k')+m.court]??=[]).push(m)});
+  for(const k in groups){
+    let prevEnd=null;
+    groups[k].sort((a,b)=>a.slot-b.slot).forEach(m=>{
+      const pool=m.stage==='pool',len=pool?+S.settings.poolSlot:+S.settings.koSlot;
+      const plan=(pool?toMin(S.settings.start):koBase)+m.slot*len;
+      let est=prevEnd??plan;
+      if(m.startedAt)est=minOf(m.startedAt);
+      const end=m.endedAt?minOf(m.endedAt):est+len;
+      out[m.id]={plan,est,end};prevEnd=end;
+    });
+  }
+  return out;
+}
+
+/* ---------- standings ---------- */
+function splitBy(ids,key){
+  const s=[...ids].sort((a,b)=>key(b)-key(a)||tn(a).localeCompare(tn(b)));
+  const g=[];s.forEach(id=>{const k=key(id),l=g[g.length-1];if(l&&l.k===k)l.ids.push(id);else g.push({k,ids:[id]})});
+  return g.map(x=>x.ids);
+}
+function standings(p){
+  const ids=S.pools[p]||[],rows={};
+  ids.forEach(id=>rows[id]={id,P:0,W:0,L:0,GF:0,GA:0,GD:0});
+  const ms=poolMatches(p).filter(m=>m.status==='done');
+  ms.forEach(m=>{const A=rows[m.a],B=rows[m.b];if(!A||!B)return;A.P++;B.P++;A.GF+=m.sa;A.GA+=m.sb;B.GF+=m.sb;B.GA+=m.sa;if(m.sa>m.sb){A.W++;B.L++}else{B.W++;A.L++}});
+  Object.values(rows).forEach(r=>r.GD=r.GF-r.GA);
+  const h2h=(a,b)=>{const xs=ms.filter(m=>(m.a===a&&m.b===b)||(m.a===b&&m.b===a));let wa=0,wb=0;xs.forEach(m=>{(m.sa>m.sb?m.a:m.b)===a?wa++:wb++});return wa>wb?a:wb>wa?b:null};
+  const mini=(id,grp)=>ms.filter(m=>grp.includes(m.a)&&grp.includes(m.b)&&(m.sa>m.sb?m.a:m.b)===id).length;
+  function order(g,usedGD){
+    if(g.length<=1)return[g];
+    if(!usedGD)return splitBy(g,id=>rows[id].GD).flatMap(x=>order(x,true));
+    if(g.length===2){const w=h2h(g[0],g[1]);return w?[[w],[g.find(x=>x!==w)]]:[g]}
+    const parts=splitBy(g,id=>mini(id,g));
+    if(parts.length===1)return[g];
+    return parts.flatMap(x=>order(x,true));
+  }
+  const groups=splitBy(ids,id=>rows[id].W).flatMap(g=>order(g,false));
+  const done=poolDone(p),list=[];let pos=0,blocking=false;const ties=[];
+  groups.forEach(g=>{
+    let ids2=g,tie=false,committee=false;
+    if(g.length>1){
+      const key=p+':'+[...g].sort().join(','),ov=S.committee[key];
+      if(ov&&ov.length===g.length&&g.every(x=>ov.includes(x))){ids2=ov;committee=true}
+      else{tie=true;if(done){ties.push({key,ids:g,from:pos});if(pos<2)blocking=true}}
+    }
+    ids2.forEach((id,i)=>list.push({...rows[id],rank:tie?pos+1:pos+i+1,tie:tie&&g.length>1,committee}));
+    pos+=g.length;
+  });
+  return{list,done,ties,blocking};
+}
+const qualified=p=>{const s=standings(p);return s.done&&!s.blocking?[s.list[0].id,s.list[1].id]:null};
+
+/* ---------- saving ---------- */
+function buildHtml(){
+  const json=JSON.stringify(S).replace(/</g,'\\u003c');
+  return '<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>'+RESET+'</style></head><body>'+HEAD_HTML+'<style id="css">'+CSS_TEXT+'</style><div id="app"></div><script type="application/json" id="state">'+json+'<\/script><script id="main">'+MAIN_TEXT+'<\/script></body></html>';
+}
+function log(m){S.log.unshift({t:Date.now(),m});S.log=S.log.slice(0,300)}
+async function commit(msg){
+  if(msg)log(msg);
+  S.rev=(S.rev||0)+1;
+  closeModal();render();
+  if(LOCAL||!ART)return;
+  saving=true;toast('Saving…',0);
+  try{await ART.publish(buildHtml());toast('Saved. Updating every screen…',0)}
+  catch(e){
+    saving=false;const c=e&&e.code;
+    if(c==='conflict')toast('Another admin saved at the same moment. Loading their version; please redo your last change.',8000);
+    else if(['not_writer','not_granted','consent_required','not_declared','capability_disabled','capability_removed'].includes(c)){CAN=false;S=JSON.parse(ORIG);render();toast('This view is read-only, so the change was not saved.',6000)}
+    else if(c==='rate_limited')toast('Saving too fast. Wait a few seconds and try again.',6000);
+    else{S=JSON.parse(ORIG);render();toast('Could not save ('+(c||'error')+'). Nothing changed; try again.',6000)}
+  }
+}
+let toastT;
+function toast(msg,ms=3500){let el=document.querySelector('.toast');if(!el){el=document.createElement('div');el.className='toast';el.setAttribute('role','status');document.body.appendChild(el)}el.textContent=msg;el.hidden=false;clearTimeout(toastT);if(ms)toastT=setTimeout(()=>el.hidden=true,ms)}
+
+/* ---------- modal ---------- */
+function openModal(html){closeModal();const bg=document.createElement('div');bg.className='modalbg';bg.innerHTML='<div class="modal" role="dialog" aria-modal="true">'+html+'</div>';bg.addEventListener('click',e=>{if(e.target===bg)closeModal()});bg.addEventListener('click',onClick);bg.addEventListener('change',onChange);document.body.appendChild(bg);const f=bg.querySelector('input,select');if(f)f.focus()}
+function closeModal(){document.querySelectorAll('.modalbg').forEach(x=>x.remove())}
+function confirmBox(title,body,act,label,danger){openModal('<h3>'+esc(title)+'</h3>'+body+'<div class="row" style="margin-top:16px;justify-content:flex-end"><button class="btn ghost" data-act="close">Cancel</button><button class="btn'+(danger?' danger':'')+'" data-act="'+act+'">'+esc(label)+'</button></div>')}
+
+/* ---------- views ---------- */
+const TABS=[['live','Live'],['schedule','Schedule'],['standings','Standings'],['bracket','Bracket'],['draw','Draw'],['teams','Teams'],['settings','Admin']];
+function defaultTab(){return{setup:'teams',draw:'draw',pools:'live',ko:'bracket'}[S.phase]||'live'}
+function tab(){const h=location.hash.slice(1);if(TABS.some(t=>t[0]===h)||h==='tv')return h;return ss.get('padel-tab')||defaultTab()}
+
+const okLogo=u=>typeof u==='string'&&/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(u);
+const logoHtml=()=>okLogo(S.settings.logo)?'<img class="logo" src="'+S.settings.logo+'" alt="">':'<div class="mark" aria-hidden="true">'+esc((S.settings.club||'XL').replace(/[^A-Za-z]/g,'').slice(0,2).toUpperCase()||'XL')+'</div>';
+function header(){
+  const steps=[['setup','Teams'],['draw','Draw'],['pools','Pools'],['ko','Knockout'],['podium','Podium']];
+  const cur=finalDone()?'podium':S.phase,ci=steps.findIndex(s=>s[0]===cur);
+  const opts=['<option value="">My pair: none</option>'].concat(S.teams.filter(t=>t.status==='confirmed').map(t=>'<option value="'+esc(t.id)+'"'+(t.id===myPair()?' selected':'')+'>'+esc(t.name)+'</option>')).join('');
+  return '<header class="top"><div class="wrap"><div class="toprow"><div class="brand">'+logoHtml()+'<div><h1>'+esc(S.settings.event)+'</h1><div class="sub">'+esc(S.settings.club)+' · '+esc(S.settings.date)+' · '+esc(S.settings.venue)+'</div></div></div><div class="tools"><select id="mypair" aria-label="Highlight my pair">'+opts+'</select>'+(CAN&&!unlocked()?'<button class="btn sm ghost" data-act="pinLogin" style="border-color:color-mix(in srgb,var(--headink) 30%,transparent)">Admin login</button>':'')+(CAN&&unlocked()&&S.settings.pinHash?'<button class="btn sm ghost" data-act="pinLock" style="border-color:color-mix(in srgb,var(--headink) 30%,transparent)">Lock admin</button>':'')+(CAN&&unlocked()?'<button class="btn sm ghost" data-act="toggleView" style="border-color:color-mix(in srgb,var(--headink) 30%,transparent)">'+(asViewer?'Back to admin':'Preview as player')+'</button>':'')+(admin()?'<span class="pill admin">Admin</span>':'')+'</div></div><div class="steps">'+steps.map((s,i)=>'<span class="'+(i===ci?'on':i<ci?'done':'')+'">'+(i<ci?'✓ ':'')+s[1]+'</span>').join('')+'</div></div></header>';
+}
+function nav(cur){return '<nav class="tabs"><div class="wrap">'+TABS.filter(t=>t[0]!=='settings'||admin()).map(t=>'<a href="#'+t[0]+'" class="'+(t[0]===cur?'on':'')+'">'+t[1]+'</a>').join('')+'<a href="#tv">Big screen</a></div></nav>'}
+
+function matchRow(m,tm){
+  const[a,b]=sides(m),w=winner(m),mine=myPair()&&(a===myPair()||b===myPair());
+  const t=tm[m.id],st=m.status==='live'?'<span class="st live">On court</span>':m.status==='done'?(m.wo?'<span class="st wo">Walkover</span>':'<span class="st done">Final</span>'):'<span class="st">Upcoming</span>';
+  const time=m.status==='done'?fmt(t.est):m.status==='live'?'Now':(Math.abs(t.est-t.plan)>=2?'~'+fmt(t.est):fmt(t.plan));
+  const can=admin()&&a&&b&&canEditMatch(m);
+  const line=(id,s,win)=>'<div class="t'+(win?' win':'')+'"><b>'+esc(id?tn(id):'TBD')+'</b><span class="s">'+(m.status==='done'?s:'')+'</span></div>';
+  return '<div class="match'+(mine?' mine':'')+(m.status==='live'?' live':'')+'"'+(can?' data-act="score" data-id="'+m.id+'" role="button" tabindex="0"':'')+'><div class="mtop"><b>'+time+'</b><span>'+esc(label(m))+' · '+cname(m.court)+'</span></div><div class="vs">'+line(a,m.sa,w&&w===a)+line(b,m.sb,w&&w===b)+'</div><div class="mbot">'+st+'</div></div>';
+}
+const label=m=>m.stage==='pool'?'#'+m.no+' Pool '+m.pool:({QF:'QF',SF:'SF',F:'Final','3P':'Bronze'}[m.stage]+(m.stage==='QF'||m.stage==='SF'?m.id.slice(2):''));
+function canEditMatch(m){
+  if(m.stage==='pool')return S.phase==='pools';
+  const[a,b]=sides(m);return S.phase==='ko'&&!!a&&!!b;
+}
+
+function courtCard(c,list,tm){
+  const live=list.find(m=>m.status==='live'),next=list.find(m=>m.status==='upcoming'),m=live||next;
+  if(!m){const last=[...list].reverse().find(m=>m.status==='done');return '<div class="court idle"><div class="head"><span>'+cname(c)+'</span><span class="pill ok">Done</span></div><div class="side"><div class="pn">'+(last?'All matches played':'No matches')+'</div></div><div class="net"><span class="sc">–</span></div><div class="side"></div><div class="foot"><span></span></div></div>'}
+  const[a,b]=sides(m),mine=myPair()&&(a===myPair()||b===myPair()),can=admin()&&a&&b&&canEditMatch(m);
+  const rest=list.filter(x=>x.status==='upcoming'&&x!==m),nx=rest[0];
+  const t=tm[m.id];
+  return '<div class="court'+(live?'':' idle')+(mine?' mine':'')+'"'+(can?' data-act="score" data-id="'+m.id+'" role="button" tabindex="0"':'')+'><span class="svc" style="top:36%"></span><span class="svc" style="bottom:36%"></span><div class="head"><span>'+cname(c)+' · '+esc(label(m))+'</span>'+(live?'<span class="pill live">● On court</span>':'<span class="pill ok">Next · '+(Math.abs(t.est-t.plan)>=2?'~':'')+fmt(t.est)+'</span>')+'</div><div class="side"><div class="tb"><div class="pn">'+esc(a?tn(a):'TBD')+'</div><div class="pp">'+esc(tp(a))+'</div></div></div><div class="net"><span class="sc">'+(live?'Live':'vs')+'</span></div><div class="side"><div class="tb"><div class="pn">'+esc(b?tn(b):'TBD')+'</div><div class="pp">'+esc(tp(b))+'</div></div></div><div class="foot"><span>'+(nx?'Then: '+esc(tn(sides(nx)[0]))+' v '+esc(tn(sides(nx)[1])):'Last match on this court')+'</span></div></div>';
+}
+
+function viewLive(){
+  if(!S.matches.length)return emptyState('No matches yet','The schedule appears here as soon as the pool draw is confirmed. '+(S.phase==='draw'?'The draw is in progress.':'The players list is still being finalised.'),S.phase==='draw'?'draw':'teams');
+  const tm=times(),ko=S.phase==='ko',ms=S.matches.filter(m=>ko?m.stage!=='pool':m.stage==='pool');
+  const courts=Array.from({length:ko?NK():NC()},(_,i)=>i+1);
+  const results=S.matches.filter(m=>m.status==='done').sort((a,b)=>(b.endedAt||0)-(a.endedAt||0)).slice(0,6);
+  const pod=finalDone()?podium():'';
+  return pod+'<div class="spread"><div><h2>'+(ko?'Knockout courts':'Pool courts')+'</h2><p class="lead" style="margin:0">'+(admin()?'Tap a court to start a match or enter its score.':'Live from the courts. Pick your pair at the top to highlight your matches.')+'</p></div>'+nextBackButtons()+'</div><div class="grid g4" style="'+(ko?'grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))':'')+'">'+courts.map(c=>courtCard(c,ms.filter(m=>m.court===c).sort((a,b)=>a.slot-b.slot),tm)).join('')+'</div>'+
+  '<div class="grid g2" style="margin-top:22px"><div><h3>Latest results</h3><div class="grid" style="gap:8px">'+(results.length?results.map(m=>matchRow(m,tm)).join(''):'<p class="muted">No results yet.</p>')+'</div></div><div><h3>Coming up</h3><div class="grid" style="gap:8px">'+(ms.filter(m=>m.status==='upcoming').sort((a,b)=>tm[a.id].est-tm[b.id].est).slice(0,6).map(m=>matchRow(m,tm)).join('')||'<p class="muted">Nothing left in this stage.</p>')+'</div></div></div>';
+}
+function emptyState(t,body,link){return '<div class="card" style="max-width:640px"><h2>'+esc(t)+'</h2><p class="lead">'+esc(body)+'</p><a class="btn" style="display:inline-block;text-decoration:none" href="#'+link+'">Go to '+(link==='draw'?'Draw':'Teams')+'</a></div>'}
+
+function viewSchedule(){
+  if(!S.matches.length)return emptyState('No schedule yet','The full match schedule is generated when the draw is confirmed.',S.phase==='draw'?'draw':'teams');
+  const tm=times();
+  const seg='<div class="seg"><button data-act="sched" data-m="time" class="'+(schedMode==='time'?'on':'')+'">By time</button><button data-act="sched" data-m="pool" class="'+(schedMode==='pool'?'on':'')+'">By pool</button>'+(myPair()?'<button data-act="sched" data-m="mine" class="'+(schedMode==='mine'?'on':'')+'">My pair</button>':'')+'</div>';
+  let body='';
+  if(schedMode==='pool'){
+    body='<div class="grid g2">'+POOLS.concat(koMatches().length?['KO']:[]).map(p=>{const ms=p==='KO'?koMatches():poolMatches(p);return '<div><h3>'+(p==='KO'?'Knockout':'Pool '+p)+'</h3><div class="grid" style="gap:8px">'+ms.sort((a,b)=>a.slot-b.slot).map(m=>matchRow(m,tm)).join('')+'</div></div>'}).join('')+'</div>';
+  }else{
+    let ms=[...S.matches];
+    if(schedMode==='mine')ms=ms.filter(m=>sides(m).includes(myPair()));
+    const slots={};ms.forEach(m=>{const k=(m.stage==='pool'?0:100)+m.slot;(slots[k]??=[]).push(m)});
+    const names=['QF 1 & 2','QF 3 & 4','Semifinals','Final & bronze'];
+    body=Object.keys(slots).sort((a,b)=>a-b).map(k=>{const list=slots[k].sort((a,b)=>a.court-b.court),f=list[0],ko=k>=100;return '<div class="slot"><div class="tm">'+fmt(tm[f.id].plan)+'<small>'+(ko?[...new Set(list.map(m=>({QF:'Quarterfinal',SF:'Semifinal',F:'Final','3P':'Bronze'}[m.stage])))].join(' & '):'Round '+(+k+1))+'</small></div><div class="ms">'+list.map(m=>matchRow(m,tm)).join('')+'</div></div>'}).join('')||'<p class="muted">No matches for this pair.</p>';
+  }
+  return '<div class="spread"><div><h2>Schedule</h2></div>'+seg+'</div>'+body;
+}
+
+function viewStandings(){
+  if(!S.matches.length)return emptyState('No standings yet','Standings start once the draw is confirmed and the first score is entered.',S.phase==='draw'?'draw':'teams');
+  return '<div class="spread"><div><h2>Pool standings</h2></div>'+nextBackButtons()+'</div><div class="grid g2">'+POOLS.map(p=>{
+    const s=standings(p);
+    const rows=s.list.map((r,i)=>{const q=s.done&&!r.tie&&i<2,mine=r.id===myPair();const status=r.tie&&s.done?'<span class="tag tie">Tie</span>':s.done?(q?'<span class="tag q">Through</span>':'<span class="tag">Out</span>'):'';return '<tr class="'+(q?'q ':'')+(mine?'mine':'')+'"><td>'+r.rank+(r.tie?'=':'')+'</td><td><b>'+esc(tn(r.id))+'</b><span class="pp">'+esc(tp(r.id))+(r.committee?' · committee order':'')+'</span></td><td>'+r.P+'</td><td>'+r.W+'</td><td>'+r.L+'</td><td>'+r.GF+'</td><td>'+r.GA+'</td><td><b>'+(r.GD>0?'+':'')+r.GD+'</b></td><td>'+status+'</td></tr>'}).join('');
+    const tie=s.ties.length?'<div class="warn" style="margin-top:10px">Tie, committee to decide: '+s.ties.map(t=>t.ids.map(tn).map(esc).join(', ')).join('; ')+(admin()?' <button class="btn sm" data-act="committee" data-p="'+p+'">Set order</button>':'')+'</div>':'';
+    const reset=admin()&&Object.keys(S.committee).some(k=>k.startsWith(p+':'))&&S.phase==='pools'?'<button class="btn sm ghost" data-act="clearCommittee" data-p="'+p+'" style="margin-top:8px">Clear committee order</button>':'';
+    return '<div class="card"><h3>Pool '+p+' <span class="muted small" style="font-family:Figtree">· '+poolMatches(p).filter(m=>m.status==='done').length+'/'+poolMatches(p).length+' played</span></h3><div class="scroll"><table><thead><tr><th>#</th><th>Pair</th><th>P</th><th>W</th><th>L</th><th>GF</th><th>GA</th><th>GD</th><th></th></tr></thead><tbody>'+rows+'</tbody></table></div>'+tie+reset+'</div>';
+  }).join('')+'</div>';
+}
+
+function nextBackButtons(){
+  if(!admin())return '';
+  if(S.phase==='pools'){const ok=allPoolsDone()&&POOLS.every(p=>!standings(p).blocking);return '<div style="text-align:right"><button class="btn big" data-act="askNext" '+(ok?'':'disabled')+'>Next: Quarter finals →</button><div class="small muted">'+(ok?'Locks pool results and builds the bracket.':allPoolsDone()?'Settle the committee tie first.':'Enabled when all pool matches have a result.')+'</div></div>'}
+  if(S.phase==='ko'){const ok=!koMatches().some(m=>m.status!=='upcoming');return ok?'<div style="text-align:right"><button class="btn ghost" data-act="askBack">← Back to pools</button><div class="small muted">Possible until the first knockout match starts.</div></div>':''}
+  return '';
+}
+
+function finalDone(){const f=M('F');return !!(f&&f.status==='done')}
+function podium(){
+  const f=M('F'),b=M('3P');const p1=winner(f),p2=loser(f),p3=b&&winner(b);
+  const box=(cls,n,id,lab)=>'<div class="'+cls+'"><div class="n">'+n+'</div><b>'+esc(id?tn(id):'TBD')+'</b><div class="small">'+esc(tp(id))+'</div><div class="small" style="margin-top:6px">'+lab+'</div></div>';
+  return '<h2 style="text-align:center">Champions</h2><p class="lead" style="text-align:center">'+esc(S.settings.event)+' · '+esc(S.settings.date)+'</p><div class="podium">'+box('p2','2',p2,'Runner-up')+box('p1','1',p1,'Champion')+box('p3','3',p3,'Third place')+'</div>';
+}
+function bbox(id,tm){
+  const m=M(id);if(!m)return '';
+  const[a,b]=sides(m),w=winner(m),mine=myPair()&&(a===myPair()||b===myPair()),can=admin()&&a&&b&&canEditMatch(m);
+  const srcLab=i=>m.stage==='QF'?'':(m.src[i][0]==='w'?'Winner ':'Loser ')+label(M(m.src[i][1]));
+  const line=(x,s,i)=>'<div class="bt'+(x?(w&&w===x?' win':''):' tbd')+'"><span>'+(x?esc(tn(x)):esc(srcLab(i)))+(x&&m.stage==='QF'?' <span class="small muted">'+esc(m.seed[i])+'</span>':'')+'</span><span>'+(m.status==='done'?s:'')+'</span></div>';
+  return '<div class="bbox'+(mine?' mine':'')+(m.status==='live'?' live':'')+'"'+(can?' data-act="score" data-id="'+id+'" role="button" tabindex="0"':'')+'><div class="bh"><b>'+esc(label(m))+'</b><span>'+cname(m.court)+' · '+(m.status==='live'?'On court':m.status==='done'?(m.wo?'Walkover':'Final'):fmt(tm[id].est))+'</span></div>'+line(a,m.sa,0)+line(b,m.sb,1)+'</div>';
+}
+function viewBracket(){
+  const tm=times(),has=koMatches().length;
+  let body;
+  if(!has){
+    const rule=[['A1','D2'],['B1','C2'],['C1','B2'],['D1','A2']];
+    body='<div class="note" style="margin-bottom:14px">The bracket fills when an admin presses Next after the last pool match. Pairing: winner of one pool against a runner-up of another.</div><div class="bracket"><div class="bcol"><h3>Quarter finals</h3>'+rule.map((r,i)=>{const pa=qualified(r[0][0]),pb=qualified(r[1][0]);const a=pa?pa[0]:null,b=pb?pb[1]:null;return '<div class="bbox"><div class="bh"><b>QF'+(i+1)+'</b><span>'+cname(i%NK()+1)+'</span></div><div class="bt'+(a?'':' tbd')+'"><span>'+(a?esc(tn(a))+' <span class="small muted">'+r[0]+'</span>':'Winner Pool '+r[0][0])+'</span><span></span></div><div class="bt'+(b?'':' tbd')+'"><span>'+(b?esc(tn(b))+' <span class="small muted">'+r[1]+'</span>':'Runner-up Pool '+r[1][0])+'</span><span></span></div></div>'}).join('')+'</div><div class="bcol"><h3>Semifinals</h3><div class="bbox"><div class="bh"><b>SF1</b></div><div class="bt tbd"><span>Winner QF1</span></div><div class="bt tbd"><span>Winner QF2</span></div></div><div class="bbox"><div class="bh"><b>SF2</b></div><div class="bt tbd"><span>Winner QF3</span></div><div class="bt tbd"><span>Winner QF4</span></div></div></div><div class="bcol"><h3>Final</h3><div class="bbox"><div class="bh"><b>Final</b></div><div class="bt tbd"><span>Winner SF1</span></div><div class="bt tbd"><span>Winner SF2</span></div></div><h3>Bronze final</h3><div class="bbox"><div class="bh"><b>Bronze</b></div><div class="bt tbd"><span>Loser SF1</span></div><div class="bt tbd"><span>Loser SF2</span></div></div></div></div>';
+  }else{
+    body='<div class="bracket"><div class="bcol"><h3>Quarter finals</h3>'+['QF1','QF2','QF3','QF4'].map(x=>bbox(x,tm)).join('')+'</div><div class="bcol"><h3>Semifinals</h3>'+bbox('SF1',tm)+bbox('SF2',tm)+'</div><div class="bcol"><h3>Final</h3>'+bbox('F',tm)+'<h3>Bronze final</h3>'+bbox('3P',tm)+'</div></div>';
+  }
+  return (finalDone()?podium():'')+'<div class="spread"><div><h2>Knockout bracket</h2><p class="lead" style="margin:0">'+NK()+' court'+(NK()>1?'s':'')+', race to '+S.settings.koRace+' games. SF1 = winners of QF1 and QF2, SF2 = winners of QF3 and QF4, so pairs from the same pool can only meet again in the final.'+(admin()&&has?' Tap a match to enter its score.':'')+'</p></div>'+nextBackButtons()+'</div>'+body;
+}
+
+function viewDraw(){
+  const n=S.lockedIds.length;
+  if(S.phase==='setup'){const c=S.teams.filter(t=>t.status==='confirmed').length;return '<h2>Pool draw</h2><p class="lead">The draw opens once an admin locks the players list on the Teams tab. Confirmed pairs: <b>'+c+'</b> ('+MINP+' to '+MAXP+' needed; pools fill A, B, C, D in turn).</p>'+(admin()?'<a class="btn" style="display:inline-block;text-decoration:none" href="#teams">Go to Teams</a>':'')}
+  const order=S.draw.order,drawn=new Set(order.map(o=>o.id)),pot=S.lockedIds.filter(id=>!drawn.has(id)),sizes=poolSizes(n);
+  const last=order[order.length-1],fresh=last&&Date.now()-last.t<20000&&S.phase==='draw';
+  const banner=fresh?'<div class="banner">Drawn: '+esc(tn(last.id))+' → Pool '+last.pool+'</div>':'';
+  const pools='<div class="pools">'+POOLS.map(p=>'<div class="pool"><h3>Pool '+p+'</h3>'+Array.from({length:sizes[POOLS.indexOf(p)]},(_,i)=>{const id=S.pools[p][i];return id?'<div class="chip'+(fresh&&last.id===id?' new':'')+'">'+esc(tn(id))+'<small>'+esc(tp(id))+'</small></div>':'<div class="chip empty">Empty slot</div>'}).join('')+'</div>').join('')+'</div>';
+  const nextPool=POOLS[order.length%4];
+  const ctrls=admin()&&S.phase==='draw'?'<div class="row" style="margin:16px 0">'+(pot.length?'<button class="btn big" data-act="drawNext">Draw next pair → Pool '+nextPool+'</button><button class="btn ghost" data-act="drawAll">Auto-draw the rest (one by one)</button>':'<button class="btn big" data-act="askConfirmDraw">Confirm draw and build schedule</button>')+(order.length?'<button class="btn ghost" data-act="askResetDraw">Reset draw</button>':'')+'<button class="btn danger" data-act="askUnlock">Unlock players list</button></div>':'';
+  const status=S.phase==='draw'?(pot.length?pot.length+' of '+n+' pairs still in the pot. Pools fill in turn A, B, C, D.':'All pairs drawn. '+(admin()?'Confirm the draw to lock pools and build the schedule.':'Waiting for the organizer to confirm.')):'Draw confirmed. Pools are locked.';
+  const logHtml=order.length?'<details style="margin-top:18px"><summary class="muted">Draw log ('+order.length+' picks, for audit)</summary><div class="log">'+order.map((o,i)=>'<div>'+(i+1)+'. '+clock(o.t)+' · '+esc(tn(o.id))+' → Pool '+o.pool+'</div>').join('')+'</div></details>':'';
+  const rule=SEP().map(([x,y])=>'<div class="note" style="margin-bottom:14px"><b>Draw rule:</b> '+esc(tn(x))+' and '+esc(tn(y))+' are kept apart: one goes to Pool A or B, the other to Pool C or D.</div>').join('');
+  return '<h2>Pool draw</h2><p class="lead">'+status+'</p>'+rule+banner+ctrls+(pot.length?'<h3>In the pot</h3><div class="pot" style="margin-bottom:18px">'+pot.map(id=>'<span>'+esc(tn(id))+'</span>').join('')+'</div>':'')+pools+logHtml;
+}
+
+function viewTeams(){
+  const by=s=>S.teams.filter(t=>t.status===s);
+  const conf=by('confirmed').length,drawn=id=>POOLS.find(p=>S.pools[p].includes(id));
+  if(!admin()){
+    const list=S.teams.filter(t=>t.status==='confirmed');
+    return '<h2>Teams</h2><p class="lead">'+list.length+' confirmed pairs'+(S.phase==='setup'?'. The list is not final yet.':'.')+'</p><div class="grid g4">'+list.map(t=>'<div class="card'+(t.id===myPair()?'" style="border-color:var(--accent)':'')+'"><b>'+esc(t.name)+'</b><div class="muted">'+esc(t.p1+' & '+t.p2)+'</div>'+(drawn(t.id)?'<div class="small" style="margin-top:6px">Pool '+drawn(t.id)+'</div>':'')+'</div>').join('')+'</div>';
+  }
+  const locked=S.phase!=='setup';
+  const need=conf>=MINP&&conf<=MAXP;
+  const rows=S.teams.map(t=>{
+    const p=drawn(t.id);
+    let acts='<button class="btn sm ghost" data-act="editTeam" data-id="'+t.id+'">Edit</button>';
+    if(!locked){
+      acts+='<select data-chg="status" data-id="'+t.id+'" aria-label="Status for '+esc(t.name)+'" style="border:1px solid var(--line);border-radius:8px;padding:6px;background:var(--card)">'+[['registered','Registered'],['confirmed','Confirmed'],['waiting','Waiting list'],['withdrawn','Withdrawn']].map(([v,l])=>'<option value="'+v+'"'+(t.status===v?' selected':'')+'>'+l+'</option>').join('')+'</select>';
+      acts+='<button class="btn sm danger" data-act="askDelete" data-id="'+t.id+'">Delete</button>';
+    }else if(p&&S.phase!=='draw'){acts+='<button class="btn sm ghost" data-act="replace" data-id="'+t.id+'">Replace</button>'}
+    return '<div class="trow"><div><b>'+esc(t.name)+'</b>'+(p?' <span class="tag">Pool '+p+'</span>':'')+'</div><div class="muted">'+esc(t.p1)+' & '+esc(t.p2)+'</div><span class="status '+t.status+'">'+{registered:'Registered',confirmed:'Confirmed',waiting:'Waiting list',withdrawn:'Withdrawn'}[t.status]+'</span><div class="acts">'+acts+'</div></div>';
+  }).join('');
+  const lockBox=!locked?'<div class="card" style="margin-bottom:18px"><div class="spread" style="margin:0;align-items:center"><div><h3 style="margin:0">'+conf+' confirmed pair'+(conf===1?'':'s')+'</h3><div class="muted small">'+(need?conf+' pairs: '+sizeText(conf)+'. Top 2 of each pool reach the quarterfinals.':'The draw needs '+MINP+' to '+MAXP+' confirmed pairs, always in 4 pools. '+(conf<MINP?(MINP-conf)+' more needed.':(conf-MAXP)+' too many.'))+'</div></div><div class="row"><button class="btn" data-act="askLock" '+(need?'':'disabled')+'>Lock players list</button></div></div></div>':'<div class="note" style="margin-bottom:18px">The players list is locked ('+S.lockedIds.length+' pairs). You can still fix names; '+(S.phase==='draw'?'unlock on the Draw tab to change statuses.':'after the draw, Replace swaps a waiting-list pair into the same pool slot and keeps results already played.')+'</div>';
+  return '<div class="spread"><div><h2>Players database</h2><p class="lead" style="margin:0">Names shown here are public, so use first names (or a short name) only. Phone numbers and payment proofs stay in the registration sheet.</p></div><div class="row"><button class="btn" data-act="addTeam">+ Add team</button></div></div>'+lockBox+'<div class="card">'+rows+'</div>';
+}
+
+function viewSettings(){
+  if(!admin())return '<p>Admins only.</p>';
+  const s=S.settings,poolStarted=S.matches.some(m=>m.stage==='pool'&&m.status!=='upcoming'),koStarted=koMatches().some(m=>m.status!=='upcoming');
+  const f=(id,lab,val,type='text',dis)=>'<label class="f">'+lab+'<input id="set-'+id+'" type="'+type+'" value="'+esc(val)+'"'+(dis?' disabled':'')+'></label>';
+  const hdr='<div class="card" style="margin-bottom:16px"><h3>Header</h3><div class="form">'+f('event','Tournament name',s.event)+f('club','Organizer',s.club)+f('date','Date',s.date)+f('venue','Venue',s.venue)+'</div><div class="row" style="margin-top:12px;align-items:center">'+(okLogo(tmp.logo===undefined?s.logo:tmp.logo)?'<img class="logoprev" id="logo-prev" src="'+(tmp.logo===undefined?s.logo:tmp.logo)+'" alt="Logo preview">':'<div class="logoprev muted small" style="display:grid;place-items:center">No logo</div>')+'<label class="btn ghost" style="display:inline-flex;align-items:center">Upload logo<input id="logo-file" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" hidden></label>'+(okLogo(tmp.logo===undefined?s.logo:tmp.logo)?'<button class="btn ghost" data-act="logoRemove">Remove logo</button>':'')+'</div><p class="small muted">PNG, JPG or SVG. It is resized to fit the header.</p><div class="err" id="hdr-err"></div><button class="btn" data-act="saveHeader">Save header</button></div>';
+  const nc=tmp.courtN??NC(),nk=Math.min(tmp.koN??NK(),nc),cntLocked=S.phase==='pools'||S.phase==='ko',koLocked=S.phase==='ko';
+  const opt=(n,v)=>Array.from({length:n},(_,i)=>'<option value="'+(i+1)+'"'+(i+1===v?' selected':'')+'>'+(i+1)+'</option>').join('');
+  const crt='<div class="card" style="margin-bottom:16px"><h3>Courts and pool format</h3><div class="form"><label class="f">Courts for the pool stage<select id="set-courtN"'+(cntLocked?' disabled':'')+'>'+opt(8,nc)+'</select></label><label class="f">Courts for the knockout<select id="set-koN"'+(koLocked?' disabled':'')+'>'+opt(Math.min(4,nc),nk)+'</select></label></div><div class="form" style="margin-top:12px">'+Array.from({length:nc},(_,i)=>'<label class="f">Court '+(i+1)+' name<input id="set-cn'+(i+1)+'" maxlength="24" value="'+esc((tmp.names||S.settings.courts||[])[i]??'Court '+(i+1))+'"></label>').join('')+'</div><div class="form" style="margin-top:12px"><label class="f">Matches per pairing in a pool<select id="set-meet"'+(cntLocked?' disabled':'')+'>'+[1,2,3].map(v=>'<option value="'+v+'"'+(v===(tmp.meet??MEET())?' selected':'')+'>'+(v===1?'Once (single round robin)':v===2?'Twice (double round robin)':'Three times')+'</option>').join('')+'</select></label></div><p class="small muted">'+(cntLocked?'The number of pool courts is fixed once the schedule is built; names can change any time.':'The schedule is built on these courts when the draw is confirmed. Knockout matches use the first courts in this list.')+'</p><div class="err" id="crt-err"></div><button class="btn" data-act="saveCourts">Save courts and format</button></div>';
+  const pin='<div class="card" style="margin-bottom:16px"><h3>Admin PIN</h3><p class="small muted" style="margin-top:0">'+(s.pinHash?'A PIN is set. Admins enter it once per browser tab.':'No PIN yet. Anyone with edit access gets admin tools straight away.')+' Only people with edit access to this page can save changes, PIN or not.</p><div class="form"><label class="f">'+(s.pinHash?'New PIN':'PIN')+'<input id="pin-new" type="password" inputmode="numeric" autocomplete="off" maxlength="8"></label><label class="f">Repeat PIN<input id="pin-new2" type="password" inputmode="numeric" autocomplete="off" maxlength="8"></label></div><div class="err" id="pin-err2"></div><div class="row"><button class="btn" data-act="savePin">'+(s.pinHash?'Change PIN':'Set PIN')+'</button>'+(s.pinHash?'<button class="btn danger" data-act="removePin">Remove PIN</button>':'')+'</div></div>';
+  const thm=s.theme==='light'||s.theme==='dark'?s.theme:'auto';
+  const look='<div class="card" style="margin-bottom:16px"><h3>Colour mode</h3><p class="small muted" style="margin-top:0">Applies to every screen, including phones and the big screen.</p><div class="seg" role="group" aria-label="Colour mode">'+[['light','Light'],['dark','Dark'],['auto','Follow each device']].map(([v,l])=>'<button data-act="setTheme" data-v="'+v+'" class="'+(thm===v?'on':'')+'" aria-pressed="'+(thm===v)+'">'+l+'</button>').join('')+'</div></div>';
+  return '<h2>Admin</h2><p class="lead">Header, colour mode, courts, PIN, format settings, export, test tools and the change log.</p>'+hdr+look+crt+pin+'<div class="grid g2"><div class="card"><h3>Format and timing</h3><div class="form">'+f('poolRace','Pool match: race to',s.poolRace,'number',poolStarted)+f('koRace','Knockout: race to',s.koRace,'number',koStarted)+f('start','Pools start',s.start,'time')+f('poolSlot','Pool slot (min)',s.poolSlot,'number')+f('koStart','Knockout start',s.koStart,'time')+f('koSlot','Knockout slot (min)',s.koSlot,'number')+'<label class="f">Golden point at 40-40<select id="set-gp"><option value="1"'+(s.goldenPoint?' selected':'')+'>On</option><option value="0"'+(!s.goldenPoint?' selected':'')+'>Off</option></select></label><label class="f">Tie-break at games all<select id="set-tb"><option value="0"'+(!s.tieBreak?' selected':'')+'>Off</option><option value="1"'+(s.tieBreak?' selected':'')+'>On</option></select></label></div><p class="small muted">Race-to locks once that stage has its first match started. Quarterfinal rule: A1 v D2, B1 v C2, C1 v B2, D1 v A2.</p><div class="err" id="set-err"></div><button class="btn" data-act="saveSettings">Save settings</button></div>'+
+  '<div class="card"><h3>Results and testing</h3><div class="row" style="margin-bottom:12px"><button class="btn ghost" data-act="exportCsv">Export results (CSV)</button></div><p class="small muted">Dry run: add test pairs to reach 16 confirmed, then reset the tournament afterwards. Reset clears the draw and all scores; teams stay.</p><div class="row"><button class="btn ghost" data-act="addTest">Add test pairs to 16</button><button class="btn ghost" data-act="askRemoveTest">Remove test pairs</button><button class="btn danger" data-act="askReset">Reset tournament</button></div><h3 style="margin-top:18px">Change log</h3><div class="log">'+(S.log.length?S.log.map(l=>'<div><span class="muted">'+clock(l.t)+'</span> · '+esc(l.m)+'</div>').join(''):'<div class="muted">Nothing logged yet.</div>')+'</div></div></div>';
+}
+
+function viewTv(){
+  const views=S.phase==='ko'?['bracket','live','standings']:S.matches.length?['live','standings','schedule']:['draw'];
+  const v=views[tvIdx%views.length];
+  const html={live:viewLive,standings:viewStandings,schedule:viewSchedule,bracket:viewBracket,draw:viewDraw}[v]();
+  return '<div class="tvbar"><h2>'+esc(S.settings.event)+'</h2><div class="row"><span class="muted">Rotates every 15 s</span><a class="btn ghost sm" href="#live" style="text-decoration:none">Exit big screen</a></div></div>'+html;
+}
+
+function fitTv(){
+  const w=app.querySelector('main .wrap');if(!w)return;w.style.zoom='';
+  if(!document.body.classList.contains('tv'))return;
+  const avail=innerHeight-24,h=w.scrollHeight+40;
+  if(h>avail)w.style.zoom=Math.max(.35,avail/h).toFixed(3);
+}
+addEventListener('resize',()=>fitTv());
+function applyTheme(){const t=S.settings.theme,r=document.documentElement;if(t==='light'||t==='dark')r.setAttribute('data-theme',t);else r.removeAttribute('data-theme')}
+function render(){
+  applyTheme();
+  const cur=tab();
+  if(cur!=='tv')ss.set('padel-tab',cur);
+  document.body.classList.toggle('tv',cur==='tv');
+  clearInterval(tvTimer);
+  if(cur==='tv')tvTimer=setInterval(()=>{tvIdx++;render()},15000);
+  const view={live:viewLive,schedule:viewSchedule,standings:viewStandings,bracket:viewBracket,draw:viewDraw,teams:viewTeams,settings:viewSettings,tv:viewTv}[cur]||viewLive;
+  const y=scrollY;
+  app.innerHTML=header()+nav(cur)+'<main><div class="wrap">'+view()+'</div></main>';
+  fitTv();
+  scrollTo(0,y);
+}
+
+/* ---------- actions ---------- */
+function scoreModal(id){
+  const m=M(id),[a,b]=sides(m),r=race(m);
+  tmp={id,sa:m.status==='done'?m.sa:null,sb:m.status==='done'?m.sb:null};
+  const picks=side=>'<div class="picks" role="group">'+Array.from({length:r+1},(_,v)=>'<button data-act="pick" data-side="'+side+'" data-v="'+v+'" class="'+(tmp['s'+side]===v?'on':'')+'">'+v+'</button>').join('')+'</div>';
+  openModal('<h3>'+esc(label(m))+' · '+cname(m.court)+'</h3><p class="muted small" style="margin-top:-4px">Race to '+r+': the winner has exactly '+r+' games.</p><b>'+esc(tn(a))+'</b><div class="small muted">'+esc(tp(a))+'</div>'+picks('a')+'<b>'+esc(tn(b))+'</b><div class="small muted">'+esc(tp(b))+'</div>'+picks('b')+'<div class="err" id="sc-err"></div><div class="row" style="justify-content:space-between;margin-top:8px"><div class="row">'+(m.status==='upcoming'?'<button class="btn ghost" data-act="startMatch">Start match</button>':'')+(m.status==='live'?'<button class="btn ghost" data-act="unstartMatch">Not started</button>':'')+(m.status==='done'?'<button class="btn danger" data-act="clearScore">Clear result</button>':'')+'<button class="btn ghost" data-act="woOpen">Walkover…</button></div><div class="row"><button class="btn ghost" data-act="close">Cancel</button><button class="btn" data-act="saveScore">Save score</button></div></div><div id="wo" hidden style="margin-top:14px" class="note"><b>Walkover or retirement</b><p class="small" style="margin:4px 0 8px">Records '+r+'-0 for the pair that wins it. Games count in game difference.</p><label class="f">Reason<select id="wo-r"><option>No-show</option><option>Retired / injury</option></select></label><div class="row" style="margin-top:8px"><button class="btn sm" data-act="wo" data-w="a">'+esc(tn(a))+' wins</button><button class="btn sm" data-act="wo" data-w="b">'+esc(tn(b))+' wins</button></div></div>');
+}
+function teamModal(id){
+  const t=id?T(id):{name:'',p1:'',p2:''};
+  openModal('<h3>'+(id?'Edit team':'Add team')+'</h3><div class="form" style="grid-template-columns:minmax(0,1fr)"><label class="f">Pair name<input id="tm-name" value="'+esc(t.name)+'" maxlength="40"></label><label class="f">Player 1 (shown publicly, first name)<input id="tm-p1" value="'+esc(t.p1)+'" maxlength="30"></label><label class="f">Player 2 (shown publicly, first name)<input id="tm-p2" value="'+esc(t.p2)+'" maxlength="30"></label></div><div class="err" id="tm-err"></div><div class="row" style="justify-content:flex-end;margin-top:8px"><button class="btn ghost" data-act="close">Cancel</button><button class="btn" data-act="saveTeam" data-id="'+(id||'')+'">Save</button></div>');
+}
+function packSlots(list,courts){
+  // list: matches in preferred order; assign slot/court so no pair plays twice in one slot, avoiding back-to-back where possible
+  const left=[...list];let slot=0,prev=new Set();
+  while(left.length){
+    const used=new Set(),pick=[];
+    for(const pass of[0,1]){
+      for(let k=0;k<left.length&&pick.length<courts;k++){const m=left[k],ts=[m.a,m.b].filter(Boolean);
+        if(ts.some(t=>used.has(t)))continue;if(pass===0&&ts.some(t=>prev.has(t)))continue;
+        pick.push(m);ts.forEach(t=>used.add(t));left.splice(k,1);k--}
+      if(pick.length>=courts)break;
+    }
+    pick.forEach((m,c)=>{m.slot=slot;m.court=c+1});prev=used;slot++;
+  }
+}
+function genPoolSchedule(){
+  S.matches=[];const byPool={};
+  POOLS.forEach(p=>{const base=RR[S.pools[p].length]||[],pat=[];for(let k=0;k<MEET();k++)base.forEach(([i,j])=>pat.push(k%2?[j,i]:[i,j]));byPool[p]=pat.map(([i,j],r)=>({id:'P'+p+r,stage:'pool',pool:p,r,a:S.pools[p][i],b:S.pools[p][j],sa:null,sb:null,status:'upcoming'}))});
+  const order=[];const maxR=Math.max(...POOLS.map(p=>byPool[p].length));
+  for(let r=0;r<maxR;r++)POOLS.forEach(p=>{if(byPool[p][r])order.push(byPool[p][r])});
+  packSlots(order,NC());S.matches=order;
+  S.matches.sort((x,y)=>x.slot-y.slot||x.court-y.court).forEach((m,k)=>m.no=k+1);
+}
+function buildKO(){
+  const q={};POOLS.forEach(p=>{const x=qualified(p);q[p+'1']=x[0];q[p+'2']=x[1]});
+  const rule=[['A1','D2'],['B1','C2'],['C1','B2'],['D1','A2']];
+  const mk=(id,stage,court,slot,extra)=>({id,stage,court,slot,sa:null,sb:null,status:'upcoming',...extra});
+  rule.forEach((r,i)=>S.matches.push(mk('QF'+(i+1),'QF',i%2+1,i<2?0:1,{a:q[r[0]],b:q[r[1]],seed:r})));
+  S.matches.push(mk('SF1','SF',1,2,{src:[['w','QF1'],['w','QF2']]}),mk('SF2','SF',2,2,{src:[['w','QF3'],['w','QF4']]}),mk('F','F',1,3,{src:[['w','SF1'],['w','SF2']]}),mk('3P','3P',2,3,{src:[['l','SF1'],['l','SF2']]}));
+  const k=NK();let slot=0;[['QF1','QF2','QF3','QF4'],['SF1','SF2'],['F','3P']].forEach(g=>{g.forEach((id,i)=>{const m=M(id);m.slot=slot+Math.floor(i/k);m.court=i%k+1});slot+=Math.ceil(g.length/k)});
+}
+function validTeam(id,name,p1,p2){
+  if(!name||!p1||!p2)return 'Pair name and both players are required.';
+  if(S.teams.some(t=>t.id!==id&&t.name.toLowerCase()===name.toLowerCase()))return 'Another team already uses that pair name.';
+  if(p1.toLowerCase()===p2.toLowerCase())return 'The two players have the same name.';
+  for(const t of S.teams){if(t.id===id||t.status==='withdrawn')continue;for(const p of[p1,p2])if([t.p1,t.p2].some(x=>x.toLowerCase()===p.toLowerCase()))return p+' is already in '+t.name+'. Use a distinguishing short name if this is a different person.'}
+  return '';
+}
+const nextId=()=>'t'+(Math.max(0,...S.teams.map(t=>+t.id.slice(1)||0))+1);
+
+const ACT={
+  close:closeModal,
+  toggleView(){asViewer=!asViewer;render()},
+  sched(d){schedMode=d.m;render()},
+  score(d){if(admin())scoreModal(d.id)},
+  pick(d){tmp['s'+d.side]=+d.v;document.querySelectorAll('.picks button[data-side="'+d.side+'"]').forEach(b=>b.classList.toggle('on',+b.dataset.v===+d.v))},
+  saveScore(){
+    const m=M(tmp.id),r=race(m),{sa,sb}=tmp,err=document.getElementById('sc-err');
+    if(sa==null||sb==null){err.textContent='Pick a score for both pairs.';return}
+    if(Math.max(sa,sb)!==r||Math.min(sa,sb)>=r){err.textContent='Not a valid score: one pair needs exactly '+r+' games and the other 0 to '+(r-1)+'.';return}
+    const was=m.status==='done'?m.sa+'-'+m.sb:null;
+    Object.assign(m,{sa,sb,status:'done',wo:null,endedAt:m.endedAt&&was?m.endedAt:Date.now()});
+    const[a,b]=sides(m);commit((was?'Edited ':'Score ')+label(m)+': '+tn(a)+' '+sa+'-'+sb+' '+tn(b)+(was?' (was '+was+')':''));
+  },
+  startMatch(){const m=M(tmp.id);m.status='live';m.startedAt=Date.now();const[a,b]=sides(m);commit('Started '+label(m)+': '+tn(a)+' v '+tn(b))},
+  unstartMatch(){const m=M(tmp.id);m.status='upcoming';delete m.startedAt;commit('Reset '+label(m)+' to upcoming')},
+  clearScore(){const m=M(tmp.id);Object.assign(m,{sa:null,sb:null,status:'upcoming',wo:null});delete m.endedAt;delete m.startedAt;commit('Cleared result of '+label(m))},
+  woOpen(){const w=document.getElementById('wo');w.hidden=!w.hidden},
+  wo(d){const m=M(tmp.id),r=race(m),reason=document.getElementById('wo-r').value;const[a,b]=sides(m);Object.assign(m,{sa:d.w==='a'?r:0,sb:d.w==='a'?0:r,status:'done',wo:reason,endedAt:Date.now()});commit('Walkover '+label(m)+' ('+reason+'): '+tn(d.w==='a'?a:b)+' wins '+r+'-0')},
+  addTeam(){teamModal(null)},
+  editTeam(d){teamModal(d.id)},
+  saveTeam(d){
+    const id=d.id||null,name=clean(document.getElementById('tm-name').value),p1=titleCase(clean(document.getElementById('tm-p1').value)),p2=titleCase(clean(document.getElementById('tm-p2').value));
+    const e=validTeam(id,name,p1,p2);if(e){document.getElementById('tm-err').textContent=e;return}
+    if(id){const t=T(id),old=t.name+' ('+t.p1+' & '+t.p2+')';Object.assign(t,{name,p1,p2});commit('Edited team '+old+' → '+name+' ('+p1+' & '+p2+')')}
+    else{S.teams.push({id:nextId(),name,p1,p2,status:'registered'});commit('Added team '+name+' ('+p1+' & '+p2+')')}
+  },
+  askDelete(d){confirmBox('Delete '+tn(d.id)+'?','<p>This removes the team from the database. To keep it on record, set its status to Withdrawn instead.</p>','delete" data-id="'+esc(d.id),'Delete team',true)},
+  delete(d){const n=tn(d.id);S.teams=S.teams.filter(t=>t.id!==d.id);commit('Deleted team '+n)},
+  askLock(){const list=S.teams.filter(t=>t.status==='confirmed');confirmBox('Lock the players list?','<p>These '+list.length+' confirmed pairs go into the draw ('+sizeText(list.length)+'):</p><ol class="small" style="columns:2;padding-left:20px">'+list.map(t=>'<li>'+esc(t.name)+'</li>').join('')+'</ol><p class="small muted">Unlocking later resets the draw.</p>','lock','Lock and open the draw')},
+  lock(){S.lockedIds=S.teams.filter(t=>t.status==='confirmed').map(t=>t.id);S.phase='draw';S.draw={order:[]};S.pools={A:[],B:[],C:[],D:[]};ss.set('padel-tab','draw');location.hash='draw';commit('Locked players list ('+S.lockedIds.length+' pairs)')},
+  askUnlock(){confirmBox('Unlock the players list?','<p>This resets the draw: every pair goes back to the pot.</p>','unlock','Unlock and reset draw',true)},
+  unlock(){S.phase='setup';S.lockedIds=[];S.draw={order:[]};S.pools={A:[],B:[],C:[],D:[]};S.matches=[];ss.set('padel-tab','teams');location.hash='teams';commit('Unlocked players list; draw reset')},
+  drawNext(){
+    if(saving||autoRun)return;
+    revealPick(r=>{if(r)commit('Draw: '+tn(r.id)+' → Pool '+r.pool)});
+  },
+  drawAll(){
+    if(saving||autoRun)return;
+    autoRun={n:0};const step=()=>{
+      if(!autoRun.stop&&undrawn().length)revealPick(r=>{if(r)autoRun.n++;render();showAutoBar();if(!autoRun.stop&&undrawn().length)autoRun.t=setTimeout(step,500);else step()},true);
+      else{const n=autoRun.n,paused=autoRun.stop&&undrawn().length;clearTimeout(autoRun.t);autoRun=null;document.querySelector('.autobar')?.remove();if(n)commit('Auto-draw: '+n+' pair'+(n===1?'':'s')+' drawn one by one'+(paused?' (paused)':''));else render()}
+    };showAutoBar();step();
+  },
+  pauseAuto(){if(autoRun){autoRun.stop=true;clearTimeout(autoRun.t);const b=document.querySelector('.autobar');if(b)b.textContent='Pausing after this pick…';if(!document.querySelector('.reveal')){autoRun.t=null;const n=autoRun.n;autoRun=null;b?.remove();if(n)commit('Auto-draw: '+n+' pairs drawn one by one (paused)')}}},
+  askResetDraw(){confirmBox('Reset the draw?','<p>All pairs go back to the pot. The draw log for this attempt is cleared.</p>','resetDraw','Reset draw',true)},
+  resetDraw(){S.draw={order:[]};S.pools={A:[],B:[],C:[],D:[]};commit('Draw reset')},
+  askConfirmDraw(){confirmBox('Confirm the draw?','<p>Pools lock and the '+rrCount(S.lockedIds.length)+'-match pool schedule is generated on '+NC()+' court'+(NC()>1?'s':'')+'.</p>','confirmDraw','Confirm draw')},
+  confirmDraw(){genPoolSchedule();S.phase='pools';ss.set('padel-tab','live');location.hash='live';commit('Draw confirmed; pool schedule generated')},
+  committee(d){
+    const s=standings(d.p),t=s.ties[0];if(!t)return;tmp={key:t.key,order:[...t.ids]};
+    const draw=()=>'<h3>Committee order · Pool '+d.p+'</h3><p class="small muted">These pairs are level on every rule. Set the order decided by the committee draw (top = better rank).</p>'+tmp.order.map((id,i)=>'<div class="trow" style="grid-template-columns:auto minmax(0,1fr) auto"><b>'+(t.from+i+1)+'</b><span>'+esc(tn(id))+'</span><span class="row"><button class="btn sm ghost" data-act="cmMove" data-i="'+i+'" data-dir="-1" '+(i?'':'disabled')+' aria-label="Move up">↑</button><button class="btn sm ghost" data-act="cmMove" data-i="'+i+'" data-dir="1" '+(i<tmp.order.length-1?'':'disabled')+' aria-label="Move down">↓</button></span></div>').join('')+'<div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn ghost" data-act="close">Cancel</button><button class="btn" data-act="cmSave">Save order</button></div>';
+    tmp.draw=draw;openModal(draw());
+  },
+  cmMove(d){const i=+d.i,j=i+ +d.dir,o=tmp.order;[o[i],o[j]]=[o[j],o[i]];document.querySelector('.modal').innerHTML=tmp.draw()},
+  cmSave(){S.committee[tmp.key]=tmp.order;commit('Committee order set: '+tmp.order.map(tn).join(' > '))},
+  clearCommittee(d){Object.keys(S.committee).filter(k=>k.startsWith(d.p+':')).forEach(k=>delete S.committee[k]);commit('Cleared committee order for Pool '+d.p)},
+  askNext(){const rule=[['A1','D2'],['B1','C2'],['C1','B2'],['D1','A2']],q={};POOLS.forEach(p=>{const x=qualified(p);q[p+'1']=x[0];q[p+'2']=x[1]});confirmBox('Lock pools and start the knockout?','<p>Quarter finals:</p>'+rule.map((r,i)=>'<div>QF'+(i+1)+': <b>'+esc(tn(q[r[0]]))+'</b> ('+r[0]+') v <b>'+esc(tn(q[r[1]]))+'</b> ('+r[1]+')</div>').join('')+'<p class="small muted">You can go back until the first knockout match starts.</p>','next','Build the bracket')},
+  next(){buildKO();S.phase='ko';ss.set('padel-tab','bracket');location.hash='bracket';commit('Pools locked; quarterfinal bracket built')},
+  askBack(){confirmBox('Back to pools?','<p>The bracket is removed and pool scores can be edited again.</p>','back','Back to pools',true)},
+  back(){S.matches=S.matches.filter(m=>m.stage==='pool');S.phase='pools';ss.set('padel-tab','standings');location.hash='standings';commit('Back to pools; bracket removed')},
+  replace(d){
+    const cands=S.teams.filter(t=>!S.lockedIds.includes(t.id)&&(t.status==='waiting'||t.status==='registered'));
+    if(!cands.length){openModal('<h3>No replacement available</h3><p>Add a team (or set one to Waiting list) first.</p><div class="row" style="justify-content:flex-end"><button class="btn" data-act="close">OK</button></div>');return}
+    openModal('<h3>Replace '+esc(tn(d.id))+'</h3><p class="small">The new pair takes the same pool slot and keeps any results already played. '+esc(tn(d.id))+' is set to Withdrawn.</p><label class="f">Replacement<select id="rp">'+cands.map(t=>'<option value="'+esc(t.id)+'">'+esc(t.name)+' ('+esc(t.p1)+' & '+esc(t.p2)+')</option>').join('')+'</select></label><div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn ghost" data-act="close">Cancel</button><button class="btn" data-act="doReplace" data-id="'+esc(d.id)+'">Replace</button></div>');
+  },
+  doReplace(d){
+    const nid=document.getElementById('rp').value,old=d.id,sw=x=>x===old?nid:x;
+    POOLS.forEach(p=>S.pools[p]=S.pools[p].map(sw));S.lockedIds=S.lockedIds.map(sw);S.draw.order.forEach(o=>o.id=sw(o.id));S.matches.forEach(m=>{if(m.a!=null)m.a=sw(m.a);if(m.b!=null)m.b=sw(m.b)});
+    for(const k of Object.keys(S.committee)){S.committee[k]=S.committee[k].map(sw)}
+    T(old).status='withdrawn';T(nid).status='confirmed';commit('Replaced '+tn(old)+' with '+tn(nid));
+  },
+  pinLogin(){openModal('<h3>Admin login</h3><form id="pinform"><label class="f">PIN<input id="pin-in" type="password" inputmode="numeric" autocomplete="off" maxlength="8"></label><div class="err" id="pin-err"></div><div class="row" style="justify-content:flex-end;margin-top:8px"><button type="button" class="btn ghost" data-act="close">Cancel</button><button class="btn" data-act="pinCheck">Unlock</button></div></form>')},
+  async pinCheck(){const v=document.getElementById('pin-in').value.trim(),h=await pinHash(v);if(h===S.settings.pinHash){ss.set('padel-pin',h);closeModal();render();toast('Admin unlocked on this device until you close the tab.')}else{document.getElementById('pin-err').textContent='Wrong PIN.'}},
+  pinLock(){ss.set('padel-pin','');render()},
+  async savePin(){const a=document.getElementById('pin-new').value.trim(),b=document.getElementById('pin-new2').value.trim(),err=document.getElementById('pin-err2');
+    if(!/^\d{4,8}$/.test(a)){err.textContent='Use 4 to 8 digits.';return}if(a!==b){err.textContent='The two PINs do not match.';return}
+    const had=!!S.settings.pinHash,h=await pinHash(a);S.settings.pinHash=h;ss.set('padel-pin',h);commit(had?'Admin PIN changed':'Admin PIN set')},
+  removePin(){delete S.settings.pinHash;commit('Admin PIN removed')},
+  saveCourts(){
+    const err=document.getElementById('crt-err'),nc=+document.getElementById('set-courtN').value,nk=+document.getElementById('set-koN').value;
+    const names=Array.from({length:nc},(_,i)=>clean(document.getElementById('set-cn'+(i+1)).value));
+    if(names.some(n=>!n)){err.textContent='Every court needs a name.';return}
+    if(new Set(names.map(n=>n.toLowerCase())).size!==names.length){err.textContent='Court names must be different.';return}
+    S.settings.courtCount=nc;S.settings.koCourts=Math.min(nk,nc);S.settings.courts=names;S.settings.meetings=+document.getElementById('set-meet').value;tmp={};
+    if(S.phase==='ko'||koMatches().length){}
+    commit('Courts updated: '+names.join(', ')+' (knockout on '+S.settings.koCourts+'); pairs meet '+S.settings.meetings+'x in pools');
+  },
+  logoRemove(){tmp.logo='';render()},
+  setTheme(d){const v=d.v==='light'||d.v==='dark'?d.v:'auto',cur=S.settings.theme==='light'||S.settings.theme==='dark'?S.settings.theme:'auto';if(v===cur)return;if(v==='auto')delete S.settings.theme;else S.settings.theme=v;commit('Colour mode: '+({light:'Light',dark:'Dark',auto:'Follow each device'})[v])},
+  saveHeader(){
+    const g=id=>clean(document.getElementById('set-'+id).value),err=document.getElementById('hdr-err');
+    const v={event:g('event'),club:g('club'),date:g('date'),venue:g('venue')};
+    if(!v.event){err.textContent='Tournament name is required.';return}
+    if(Object.values(v).some(x=>x.length>80)){err.textContent='Keep each field under 80 characters.';return}
+    Object.assign(S.settings,v);if(tmp.logo!==undefined)S.settings.logo=tmp.logo;tmp={};commit('Header updated');
+  },
+  saveSettings(){
+    const g=id=>document.getElementById('set-'+id).value,err=document.getElementById('set-err');
+    const pr=+g('poolRace'),kr=+g('koRace'),ps=+g('poolSlot'),ks=+g('koSlot');
+    if(![pr,kr].every(x=>Number.isInteger(x)&&x>=1&&x<=9)){err.textContent='Race-to must be a whole number from 1 to 9.';return}
+    if(!(ps>=5&&ps<=90&&ks>=5&&ks<=90)){err.textContent='Slot lengths must be 5 to 90 minutes.';return}
+    if(!/^\d\d:\d\d$/.test(g('start'))||!/^\d\d:\d\d$/.test(g('koStart'))){err.textContent='Enter start times as HH:MM.';return}
+    Object.assign(S.settings,{poolRace:pr,koRace:kr,poolSlot:ps,koSlot:ks,start:g('start'),koStart:g('koStart'),goldenPoint:g('gp')==='1',tieBreak:g('tb')==='1'});commit('Settings updated');
+  },
+  async exportCsv(){
+    const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"',tm=times();
+    const rows=[['Match','Stage','Pool','Court','Planned','Pair A','Pair B','Games A','Games B','Status','Note']].concat(S.matches.map(m=>{const[a,b]=sides(m);return[label(m),m.stage,m.pool||'',cnameRaw(m.court),fmt(tm[m.id].plan),a?tn(a):'TBD',b?tn(b):'TBD',m.sa??'',m.sb??'',m.status,m.wo?'Walkover: '+m.wo:'']}));
+    POOLS.forEach(p=>{rows.push([]);rows.push(['Pool '+p+' standings','Rank','P','W','L','GF','GA','GD']);standings(p).list.forEach(r=>rows.push([tn(r.id),r.rank,r.P,r.W,r.L,r.GF,r.GA,r.GD]))});
+    const csv=rows.map(r=>r.map(q).join(',')).join('\n');
+    try{const dl=window.claude?await window.claude.use('downloads'):null;if(!dl){toast('Downloads are not available in this view.');return}await dl.save({filename:'padel-results.csv',data:csv})}catch(e){toast('Export cancelled or unavailable.')}
+  },
+  addTest(){let c=S.teams.filter(t=>t.status==='confirmed').length;S.teams.forEach(t=>{if(c<16&&t.status==='registered'){t.status='confirmed';c++}});let i=1;while(c<16){const name='Test Pair '+i;if(!S.teams.some(t=>t.name===name)){S.teams.push({id:nextId(),name,p1:'Test'+i+'a',p2:'Test'+i+'b',status:'confirmed',test:true});c++}i++}commit('Added test pairs to reach 16 confirmed')},
+  askRemoveTest(){if(S.phase!=='setup'){toast('Reset the tournament first, then remove test pairs.',5000);return}confirmBox('Remove test pairs?','<p>Deletes every team named "Test Pair".</p>','removeTest','Remove',true)},
+  removeTest(){S.teams=S.teams.filter(t=>!t.test);commit('Removed test pairs')},
+  askReset(){confirmBox('Reset the whole tournament?','<p>Clears the draw, schedule, all scores and committee decisions, and unlocks the players list. Teams and their statuses stay.</p>','reset','Reset everything',true)},
+  reset(){Object.assign(S,{phase:'setup',lockedIds:[],draw:{order:[]},pools:{A:[],B:[],C:[],D:[]},matches:[],committee:{}});ss.set('padel-tab','teams');location.hash='teams';commit('Tournament reset')},
+};
+function onClick(e){const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const f=ACT[b.dataset.act];if(f){e.preventDefault();f(b.dataset,b)}}
+function loadLogo(file){
+  const url=URL.createObjectURL(file),img=new Image();
+  img.onload=()=>{const k=Math.min(1,256/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(img.width*k));c.height=Math.max(1,Math.round(img.height*k));c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);tmp.logo=c.toDataURL('image/png');if(tmp.logo.length>400000)tmp.logo=c.toDataURL('image/jpeg',.85);render();toast('Logo ready. Press Save header to publish it.')};
+  img.onerror=()=>{URL.revokeObjectURL(url);toast('That file could not be read as an image.',5000)};
+  img.src=url;
+}
+function onChange(e){
+  const el=e.target;
+  if(el.id==='set-courtN'||el.id==='set-koN'||el.id==='set-meet'){const names=Array.from(document.querySelectorAll('[id^=set-cn]')).map(x=>x.value);tmp.names=names;tmp.courtN=+document.getElementById('set-courtN').value;tmp.koN=+document.getElementById('set-koN').value;tmp.meet=+document.getElementById('set-meet').value;render();return}
+  if(el.id==='logo-file'&&el.files[0]){loadLogo(el.files[0]);return}
+  if(el.id==='mypair'){ls.set('padel-my-pair',el.value);render();return}
+  if(el.dataset.chg==='status'){const t=T(el.dataset.id),labels={registered:'Registered',confirmed:'Confirmed',waiting:'Waiting list',withdrawn:'Withdrawn'};if(el.value==='confirmed'){const e2=validTeam(t.id,t.name,t.p1,t.p2);if(e2){toast(e2,6000);render();return}}const old=t.status;t.status=el.value;commit(t.name+': '+labels[old]+' → '+labels[el.value])}
+}
+app.addEventListener('click',onClick);
+app.addEventListener('change',onChange);
+app.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[role=button][data-act]')){e.preventDefault();onClick(e)}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='pinform')ACT.pinCheck()});
+addEventListener('hashchange',()=>{tvIdx=0;render()});
+render();
+(function hook(n){
+  if(!(window.claude&&window.claude.use)){if(n<40)setTimeout(()=>hook(n+1),250);return}
+  window.claude.use('artifact').then(a=>{ART=a;return a?window.claude.use('user'):null}).then(async u=>{if(!u||LOCAL)return;const ok=await u.canEdit();if(ok){CAN=true;render()}}).catch(()=>{});
+})(0);
+setInterval(()=>{if(!document.querySelector('.modalbg')&&tab()!=='tv'&&(S.phase==='pools'||S.phase==='ko'))render()},60000);
+}
+</script>

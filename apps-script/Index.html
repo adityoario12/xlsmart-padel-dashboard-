@@ -11,6 +11,7 @@
    LAYOUT header band, tab row, content; courts 4-up on laptop, 2-up at 720px, 1-up on phone */
 :root{color-scheme:light dark;--bg:light-dark(#EEF4EC,#111813);--head:light-dark(#1F4D3A,#163a2b);--headink:light-dark(#ffffff,#eef3ea);--card:light-dark(#DDE5D5,#1c2820);--btn:light-dark(#0F7B4F,#3fb37f);--btnink:light-dark(#ffffff,#0f140e);--accent:#C6E86B;--accentink:#1B2A22;--ink:light-dark(#1B2A22,#e3e9dc);--muted:light-dark(#4b5c4a,#a3b19d);--line:light-dark(#c4cfba,#2f3d33);--soft:light-dark(#cbd6c1,#26342a);--court:light-dark(#7d9868,#3d5034);--court2:light-dark(#9CAF88,#4a5f40);--teambox:light-dark(#1F4D3A,#163a2b);--bad:light-dark(#9b3b2a,#e59a88)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root[data-mode=light]{color-scheme:light!important}:root[data-mode=dark]{color-scheme:dark!important}
 :root[data-palette=blue]{--bg:light-dark(#edf2f7,#101419);--head:light-dark(#1c3454,#18273a);--card:light-dark(#d5dde7,#1b2028);--btn:light-dark(#114d9c,#74a1dc);--ink:light-dark(#151d28,#dee2e8);--muted:light-dark(#48505b,#9ea7b3);--line:light-dark(#b9c3d0,#323943);--soft:light-dark(#c4cdd9,#282f39);--headink:light-dark(#ffffff,#f2f2f2);--btnink:light-dark(#ffffff,#101419);--accent:#f2d55f;--accentink:#151d28;--teambox:light-dark(#1c3454,#18273a)}
 :root[data-palette=red]{--bg:light-dark(#f7edee,#191011);--head:light-dark(#541c20,#3a181a);--card:light-dark(#e7d5d6,#281b1b);--btn:light-dark(#ae131e,#dc747b);--ink:light-dark(#281517,#e8dedf);--muted:light-dark(#5b4849,#b39e9f);--line:light-dark(#d0b9ba,#433233);--soft:light-dark(#d9c4c5,#392829);--headink:light-dark(#ffffff,#f2f2f2);--btnink:light-dark(#ffffff,#191011);--accent:#f2c15f;--accentink:#281517;--teambox:light-dark(#541c20,#3a181a)}
 :root[data-palette=yellow]{--bg:light-dark(#f7f5ed,#191610);--head:light-dark(#54451c,#3a3118);--card:light-dark(#e7e2d5,#28241b);--btn:light-dark(#8a690f,#dcc174);--ink:light-dark(#282315,#e8e5de);--muted:light-dark(#5b5648,#b3ad9e);--line:light-dark(#d0cab9,#433f32);--soft:light-dark(#d9d4c4,#393428);--headink:light-dark(#ffffff,#f2f2f2);--btnink:light-dark(#ffffff,#191610);--accent:#f2de5f;--accentink:#282315;--teambox:light-dark(#54451c,#3a3118)}
@@ -549,7 +550,7 @@ function fitTv(){
   if(h>avail)w.style.zoom=Math.max(.35,avail/h).toFixed(3);
 }
 addEventListener('resize',()=>fitTv());
-function applyTheme(){const t=S.settings.theme,r=document.documentElement,p=S.settings.palette;if(t==='light'||t==='dark')r.setAttribute('data-theme',t);else r.removeAttribute('data-theme');if(p&&p!=='green'&&PALS.some(x=>x[0]===p))r.setAttribute('data-palette',p);else r.removeAttribute('data-palette')}
+function applyTheme(){const t=S.settings.theme,r=document.documentElement,p=S.settings.palette;if(t==='light'||t==='dark')r.setAttribute('data-mode',t);else r.removeAttribute('data-mode');if(p&&p!=='green'&&PALS.some(x=>x[0]===p))r.setAttribute('data-palette',p);else r.removeAttribute('data-palette')}
 function render(){
   applyTheme();
   const cur=tab();

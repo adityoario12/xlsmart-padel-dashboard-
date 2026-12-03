@@ -41,7 +41,7 @@ LOADER = r'''<script>
     document.getElementById('state').textContent=d.result.replace(/</g,'\\u003c');
     var s=JSON.parse(d.result);if(s.settings&&s.settings.event)document.title=s.settings.event;
     var el=document.createElement('script');el.textContent=document.getElementById('main').textContent;document.body.appendChild(el);
-  }).catch(function(e){msg('<b>Could not load the tournament.</b><br>Check that the Apps Script is deployed with access "Anyone" and that config.js has the right URL.<br><small>'+String(e.message||e)+'</small>')});
+  }).catch(function(e){msg('<b>Could not load the tournament.</b><br>Open this test link: <a href="'+API+'?api=state" target="_blank" rel="noopener">Apps Script test</a>.<br>If it shows text starting with {"result", the backend is fine. If it asks you to sign in or says you need access, redeploy the Apps Script with <b>Who has access: Anyone</b>. If it shows the dashboard or an error, paste the latest Code.gs and deploy a new version.<br><small>'+String(e.message||e)+'</small>')});
 })();
 </script>
 </body></html>'''

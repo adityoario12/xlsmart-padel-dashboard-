@@ -47,6 +47,17 @@ The dashboard runs as a Google Apps Script web app inside your participants Goog
 15. Open the admin link. If you used the project-folder Seed.gs, click **Admin login** and enter your current PIN. If you used the repo's Seed.gs, there is no PIN yet: go to **Admin → Admin PIN** and set one straight away.
 16. Make a test change (for example edit a team name, then change it back). The **Dashboard_Pairs** tab should appear in the Sheet within a few seconds.
 
+## Using the Vercel site instead of the Google link
+
+The Vercel site (`index.html` in the repo) uses this same Apps Script as its backend.
+
+1. Finish parts 1 to 3 above and copy the web app URL ending in `/exec`.
+2. On GitHub, open `config.js` in the repo, click the pencil icon, and paste the URL between the quotes: `window.PADEL_API_URL = "https://script.google.com/macros/s/XXXX/exec";`
+3. Click **Commit changes**. Vercel redeploys in about a minute.
+4. Links: `https://xlsmart-padel-dashboard.vercel.app/` for players, add `?admin=1` for admins and `?view=tv` for the big screen. The Vercel page has no Google banner.
+
+If you redeploy the Apps Script with **New deployment**, the URL changes and `config.js` needs the new one. **Manage deployments → New version** keeps the same URL.
+
 ## How it works
 
 - Every admin save goes to **Dashboard_State**. Every open screen checks for changes every 8 seconds and updates by itself, so there is no page reload.

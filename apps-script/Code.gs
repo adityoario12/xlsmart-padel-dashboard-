@@ -16,6 +16,7 @@ var CHUNK = 40000; // a Google Sheets cell holds at most 50,000 characters
 /* ---------- web app entry ---------- */
 function doGet(e) {
   var p = (e && e.parameter) || {};
+  if (p.api === 'state') return json_({ result: JSON.stringify(publicState_(readState_())) });
   var state = readState_();
   var t = HtmlService.createTemplateFromFile('Index');
   t.stateJson = safeJson_(JSON.stringify(publicState_(state)));
@@ -26,6 +27,23 @@ function doGet(e) {
   return t.evaluate()
     .setTitle((state.settings && state.settings.event) || 'Padel Tournament')
     .addMetaTag('viewport', 'width=device-width, initial-scale=1');
+}
+
+/* ---------- JSON API for the Vercel site (and any page outside Apps Script) ---------- */
+// The Vercel page sends POST {fn, args} as text/plain, so browsers allow it without a CORS preflight.
+var API_FUNCTIONS = { getUpdate: true, checkPin: true, saveState: true };
+function doPost(e) {
+  try {
+    var body = JSON.parse((e && e.postData && e.postData.contents) || '{}');
+    if (!API_FUNCTIONS[body.fn]) return json_({ error: 'unknown function' });
+    var fn = { getUpdate: getUpdate, checkPin: checkPin, saveState: saveState }[body.fn];
+    return json_({ result: fn.apply(null, body.args || []) });
+  } catch (err) {
+    return json_({ error: String(err && err.message || err) });
+  }
+}
+function json_(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
 }
 
 /* ---------- called from the page ---------- */
@@ -163,7 +181,7 @@ function publicState_(s) {
 }
 
 function safeJson_(json) {
-  return json.replace(/</g, '\\u003c').replace(/ /g, '\\u2028').replace(/ /g, '\\u2029');
+  return json.replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
 }
 
 function writeTables_(rows) {

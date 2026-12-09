@@ -438,10 +438,11 @@ function viewLive(){
   if(!S.matches.length)return emptyState('No matches yet','The schedule appears here as soon as the pool draw is confirmed. '+(S.phase==='draw'?'The draw is in progress.':'The players list is still being finalised.'),S.phase==='draw'?'draw':'teams');
   const tm=times(),ko=S.phase==='ko',ms=S.matches.filter(m=>ko?m.stage!=='pool':m.stage==='pool');
   const courts=Array.from({length:ko?NK():NC()},(_,i)=>i+1);
+  const onCourt=new Set(courts.map(c=>{const l=ms.filter(m=>m.court===c).sort((a,b)=>a.slot-b.slot),m=l.find(x=>x.status==='live')||l.find(x=>x.status==='upcoming');return m&&m.id}));
   const results=S.matches.filter(m=>m.status==='done').sort((a,b)=>(b.endedAt||0)-(a.endedAt||0)).slice(0,6);
   const pod=finalDone()?podium():'';
   return pod+'<div class="spread"><div><h2>'+(ko?'Knockout courts':'Pool courts')+'</h2><p class="lead" style="margin:0">'+(admin()?'Tap a court to start a match or enter its score.':'Live from the courts. Pick your pair at the top to highlight your matches.')+'</p></div>'+nextBackButtons()+'</div><div class="grid g4" style="'+(ko?'grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))':'')+'">'+courts.map(c=>courtCard(c,ms.filter(m=>m.court===c).sort((a,b)=>a.slot-b.slot),tm)).join('')+'</div>'+
-  '<div class="grid g2" style="margin-top:22px"><div><h3>Latest results</h3><div class="grid" style="gap:8px">'+(results.length?results.map(m=>matchRow(m,tm)).join(''):'<p class="muted">No results yet.</p>')+'</div></div><div><h3>Coming up</h3><div class="grid" style="gap:8px">'+(ms.filter(m=>m.status==='upcoming').sort((a,b)=>tm[a.id].est-tm[b.id].est).slice(0,6).map(m=>matchRow(m,tm)).join('')||'<p class="muted">Nothing left in this stage.</p>')+'</div></div></div>';
+  '<div class="grid g2" style="margin-top:22px"><div><h3>Latest results</h3><div class="grid" style="gap:8px">'+(results.length?results.map(m=>matchRow(m,tm)).join(''):'<p class="muted">No results yet.</p>')+'</div></div><div><h3>Coming up</h3><div class="grid" style="gap:8px">'+(ms.filter(m=>m.status==='upcoming'&&!onCourt.has(m.id)).sort((a,b)=>tm[a.id].est-tm[b.id].est||a.slot-b.slot||a.court-b.court).slice(0,4).map(m=>matchRow(m,tm)).join('')||'<p class="muted">Nothing left in this stage.</p>')+'</div></div></div>';
 }
 function emptyState(t,body,link){return '<div class="card" style="max-width:640px"><h2>'+esc(t)+'</h2><p class="lead">'+esc(body)+'</p><a class="btn" style="display:inline-block;text-decoration:none" href="#'+link+'">Go to '+(link==='draw'?'Draw':'Teams')+'</a></div>'}
 

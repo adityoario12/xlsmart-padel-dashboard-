@@ -427,9 +427,10 @@ function matchRow(m,tm){
   const time=m.status==='done'?fmt(t.est):m.status==='live'?'Now':(Math.abs(t.est-t.plan)>=2?'~'+fmt(t.est):fmt(t.plan));
   const can=admin()&&a&&b&&canEditMatch(m);
   const line=(id,s,win)=>'<div class="t'+(win?' win':'')+'"><b>'+esc(id?tn(id):'TBD')+'</b><span class="s">'+(m.status==='done'?s:'')+'</span></div>';
-  return '<div class="match'+(mine?' mine':'')+(m.status==='live'?' live':'')+'"'+(can?' data-act="score" data-id="'+m.id+'" role="button" tabindex="0"':'')+'><div class="mtop"><b>'+time+'</b><span>'+esc(label(m))+' · '+cname(m.court)+'</span></div><div class="vs">'+line(a,m.sa,w&&w===a)+line(b,m.sb,w&&w===b)+'</div><div class="mbot">'+st+'</div></div>';
+  return '<div class="match'+(mine?' mine':'')+(m.status==='live'?' live':'')+'"'+(can?' data-act="score" data-id="'+m.id+'" role="button" tabindex="0"':'')+'><div class="mtop"><b>'+time+'</b><span>'+esc(plabel(m))+' · '+cname(m.court)+'</span></div><div class="vs">'+line(a,m.sa,w&&w===a)+line(b,m.sb,w&&w===b)+'</div><div class="mbot">'+st+'</div></div>';
 }
 const label=m=>m.stage==='pool'?'#'+m.no+' Pool '+m.pool:({QF:'QF',SF:'SF',F:'Final','3P':'Bronze'}[m.stage]+(m.stage==='QF'||m.stage==='SF'?m.id.slice(2):''));
+const plabel=m=>m.stage==='pool'?'Pool '+m.pool:label(m);
 function canEditMatch(m){
   if(m.stage==='pool')return S.phase==='pools';
   const[a,b]=sides(m);return S.phase==='ko'&&!!a&&!!b;
@@ -441,17 +442,18 @@ function courtCard(c,list,tm){
   const[a,b]=sides(m),mine=myPair()&&(a===myPair()||b===myPair()),can=admin()&&a&&b&&canEditMatch(m);
   const rest=list.filter(x=>x.status==='upcoming'&&x!==m),nx=rest[0];
   const t=tm[m.id];
-  return '<div class="court'+(live?'':' idle')+(mine?' mine':'')+'"'+(can?' data-act="score" data-id="'+m.id+'" role="button" tabindex="0"':'')+'><span class="svc" style="top:36%"></span><span class="svc" style="bottom:36%"></span><div class="head"><span>'+cname(c)+' · '+esc(label(m))+'</span>'+(live?'<span class="pill live">● On court</span>':'<span class="pill ok">Next · '+(Math.abs(t.est-t.plan)>=2?'~':'')+fmt(t.est)+'</span>')+'</div><div class="side"><div class="tb"><div class="pn">'+esc(a?tn(a):'TBD')+'</div><div class="pp">'+esc(tp(a))+'</div></div></div><div class="net"><span class="sc">'+(live?'Live':'vs')+'</span></div><div class="side"><div class="tb"><div class="pn">'+esc(b?tn(b):'TBD')+'</div><div class="pp">'+esc(tp(b))+'</div></div></div><div class="foot"><span>'+(nx?'Then: '+esc(tn(sides(nx)[0]))+' v '+esc(tn(sides(nx)[1])):'Last match on this court')+'</span></div></div>';
+  return '<div class="court'+(live?'':' idle')+(mine?' mine':'')+'"'+(can?' data-act="score" data-id="'+m.id+'" role="button" tabindex="0"':'')+'><span class="svc" style="top:36%"></span><span class="svc" style="bottom:36%"></span><div class="head"><span>'+cname(c)+' · '+esc(plabel(m))+'</span>'+(live?'<span class="pill live">● On court</span>':'<span class="pill ok">Next · '+(Math.abs(t.est-t.plan)>=2?'~':'')+fmt(t.est)+'</span>')+'</div><div class="side"><div class="tb"><div class="pn">'+esc(a?tn(a):'TBD')+'</div><div class="pp">'+esc(tp(a))+'</div></div></div><div class="net"><span class="sc">'+(live?'Live':'vs')+'</span></div><div class="side"><div class="tb"><div class="pn">'+esc(b?tn(b):'TBD')+'</div><div class="pp">'+esc(tp(b))+'</div></div></div><div class="foot"><span>'+(nx?'Then: '+esc(tn(sides(nx)[0]))+' v '+esc(tn(sides(nx)[1])):'Last match on this court')+'</span></div></div>';
 }
 
 function viewLive(){
   if(!S.matches.length)return emptyState('No matches yet','The schedule appears here as soon as the pool draw is confirmed. '+(S.phase==='draw'?'The draw is in progress.':'The players list is still being finalised.'),S.phase==='draw'?'draw':'teams');
   const tm=times(),ko=S.phase==='ko',ms=S.matches.filter(m=>ko?m.stage!=='pool':m.stage==='pool');
   const courts=Array.from({length:ko?NK():NC()},(_,i)=>i+1);
+  const onCourt=new Set(courts.map(c=>{const l=ms.filter(m=>m.court===c).sort((a,b)=>a.slot-b.slot),m=l.find(x=>x.status==='live')||l.find(x=>x.status==='upcoming');return m&&m.id}));
   const results=S.matches.filter(m=>m.status==='done').sort((a,b)=>(b.endedAt||0)-(a.endedAt||0)).slice(0,6);
   const pod=finalDone()?podium():'';
   return pod+'<div class="spread"><div><h2>'+(ko?'Knockout courts':'Pool courts')+'</h2><p class="lead" style="margin:0">'+(admin()?'Tap a court to start a match or enter its score.':'Live from the courts. Pick your pair at the top to highlight your matches.')+'</p></div>'+nextBackButtons()+'</div><div class="grid g4" style="'+(ko?'grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))':'')+'">'+courts.map(c=>courtCard(c,ms.filter(m=>m.court===c).sort((a,b)=>a.slot-b.slot),tm)).join('')+'</div>'+
-  '<div class="grid g2" style="margin-top:22px"><div><h3>Latest results</h3><div class="grid" style="gap:8px">'+(results.length?results.map(m=>matchRow(m,tm)).join(''):'<p class="muted">No results yet.</p>')+'</div></div><div><h3>Coming up</h3><div class="grid" style="gap:8px">'+(ms.filter(m=>m.status==='upcoming').sort((a,b)=>tm[a.id].est-tm[b.id].est).slice(0,6).map(m=>matchRow(m,tm)).join('')||'<p class="muted">Nothing left in this stage.</p>')+'</div></div></div>';
+  '<div class="grid g2" style="margin-top:22px"><div><h3>Latest results</h3><div class="grid" style="gap:8px">'+(results.length?results.map(m=>matchRow(m,tm)).join(''):'<p class="muted">No results yet.</p>')+'</div></div><div><h3>Coming up</h3><div class="grid" style="gap:8px">'+(ms.filter(m=>m.status==='upcoming'&&!onCourt.has(m.id)).sort((a,b)=>tm[a.id].est-tm[b.id].est||a.slot-b.slot||a.court-b.court).slice(0,4).map(m=>matchRow(m,tm)).join('')||'<p class="muted">Nothing left in this stage.</p>')+'</div></div></div>';
 }
 function emptyState(t,body,link){return '<div class="card" style="max-width:640px"><h2>'+esc(t)+'</h2><p class="lead">'+esc(body)+'</p><a class="btn" style="display:inline-block;text-decoration:none" href="#'+link+'">Go to '+(link==='draw'?'Draw':'Teams')+'</a></div>'}
 

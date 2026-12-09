@@ -427,9 +427,10 @@ function matchRow(m,tm){
   const time=m.status==='done'?fmt(t.est):m.status==='live'?'Now':(Math.abs(t.est-t.plan)>=2?'~'+fmt(t.est):fmt(t.plan));
   const can=admin()&&a&&b&&canEditMatch(m);
   const line=(id,s,win)=>'<div class="t'+(win?' win':'')+'"><b>'+esc(id?tn(id):'TBD')+'</b><span class="s">'+(m.status==='done'?s:'')+'</span></div>';
-  return '<div class="match'+(mine?' mine':'')+(m.status==='live'?' live':'')+'"'+(can?' data-act="score" data-id="'+m.id+'" role="button" tabindex="0"':'')+'><div class="mtop"><b>'+time+'</b><span>'+esc(label(m))+' · '+cname(m.court)+'</span></div><div class="vs">'+line(a,m.sa,w&&w===a)+line(b,m.sb,w&&w===b)+'</div><div class="mbot">'+st+'</div></div>';
+  return '<div class="match'+(mine?' mine':'')+(m.status==='live'?' live':'')+'"'+(can?' data-act="score" data-id="'+m.id+'" role="button" tabindex="0"':'')+'><div class="mtop"><b>'+time+'</b><span>'+esc(plabel(m))+' · '+cname(m.court)+'</span></div><div class="vs">'+line(a,m.sa,w&&w===a)+line(b,m.sb,w&&w===b)+'</div><div class="mbot">'+st+'</div></div>';
 }
 const label=m=>m.stage==='pool'?'#'+m.no+' Pool '+m.pool:({QF:'QF',SF:'SF',F:'Final','3P':'Bronze'}[m.stage]+(m.stage==='QF'||m.stage==='SF'?m.id.slice(2):''));
+const plabel=m=>m.stage==='pool'?'Pool '+m.pool:label(m);
 function canEditMatch(m){
   if(m.stage==='pool')return S.phase==='pools';
   const[a,b]=sides(m);return S.phase==='ko'&&!!a&&!!b;
@@ -441,7 +442,7 @@ function courtCard(c,list,tm){
   const[a,b]=sides(m),mine=myPair()&&(a===myPair()||b===myPair()),can=admin()&&a&&b&&canEditMatch(m);
   const rest=list.filter(x=>x.status==='upcoming'&&x!==m),nx=rest[0];
   const t=tm[m.id];
-  return '<div class="court'+(live?'':' idle')+(mine?' mine':'')+'"'+(can?' data-act="score" data-id="'+m.id+'" role="button" tabindex="0"':'')+'><span class="svc" style="top:36%"></span><span class="svc" style="bottom:36%"></span><div class="head"><span>'+cname(c)+' · '+esc(m.stage==='pool'?'Pool '+m.pool:label(m))+'</span>'+(live?'<span class="pill live">● On court</span>':'<span class="pill ok">Next · '+(Math.abs(t.est-t.plan)>=2?'~':'')+fmt(t.est)+'</span>')+'</div><div class="side"><div class="tb"><div class="pn">'+esc(a?tn(a):'TBD')+'</div><div class="pp">'+esc(tp(a))+'</div></div></div><div class="net"><span class="sc">'+(live?'Live':'vs')+'</span></div><div class="side"><div class="tb"><div class="pn">'+esc(b?tn(b):'TBD')+'</div><div class="pp">'+esc(tp(b))+'</div></div></div><div class="foot"><span>'+(nx?'Then: '+esc(tn(sides(nx)[0]))+' v '+esc(tn(sides(nx)[1])):'Last match on this court')+'</span></div></div>';
+  return '<div class="court'+(live?'':' idle')+(mine?' mine':'')+'"'+(can?' data-act="score" data-id="'+m.id+'" role="button" tabindex="0"':'')+'><span class="svc" style="top:36%"></span><span class="svc" style="bottom:36%"></span><div class="head"><span>'+cname(c)+' · '+esc(plabel(m))+'</span>'+(live?'<span class="pill live">● On court</span>':'<span class="pill ok">Next · '+(Math.abs(t.est-t.plan)>=2?'~':'')+fmt(t.est)+'</span>')+'</div><div class="side"><div class="tb"><div class="pn">'+esc(a?tn(a):'TBD')+'</div><div class="pp">'+esc(tp(a))+'</div></div></div><div class="net"><span class="sc">'+(live?'Live':'vs')+'</span></div><div class="side"><div class="tb"><div class="pn">'+esc(b?tn(b):'TBD')+'</div><div class="pp">'+esc(tp(b))+'</div></div></div><div class="foot"><span>'+(nx?'Then: '+esc(tn(sides(nx)[0]))+' v '+esc(tn(sides(nx)[1])):'Last match on this court')+'</span></div></div>';
 }
 
 function viewLive(){
